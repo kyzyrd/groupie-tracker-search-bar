@@ -1,0 +1,42 @@
+/* Сетка карточек */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* Автоматическая сетка */
+    gap: 20px; /* Отступы между карточками */
+    padding: 20px;
+}
+
+/* Стили для каждой карточки */
+.card {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Эффект при наведении */
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* Стили для изображения в карточке */
+.card img {
+    max-width: 100%;
+    border-radius: 8px;
+    object-fit: cover;
+    height: 200px; /* Фиксированная высота изображения */
+    margin-bottom: 10px;
+}
+
+/* Стили для текста (название) карточки */
+.card .card-title {
+    font-size: 18px;
+    color: #333;
+    font-weight: bold;
+}
