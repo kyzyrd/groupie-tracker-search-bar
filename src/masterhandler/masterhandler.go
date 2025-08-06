@@ -49,8 +49,23 @@ func CreateNewMasterHandler(htmlDir string) (MasterHandler, error) {
 // --------------------------------------------------------------------------------------|
 
 func (h *_MasterHandler) createPreviewCard(img, name string) string {
-	res := strings.ReplaceAll(h._htmls["card.html"], "{{ .Image }}", img)
+	res := strings.ReplaceAll(h._htmls["previewcard.html"], "{{ .Image }}", img)
 	res = strings.ReplaceAll(res, "{{ .BandName }}", name)
+
+	return res
+}
+
+// --------------------------------------------------------------------------------------|
+
+func (h *_MasterHandler) createCard(band utils.BandCard) string {
+	res := strings.ReplaceAll(h._htmls["bandcard.html"], "{{ .Image }}", band.Image)
+	res = strings.ReplaceAll(res, "{{ .BandName }}", band.Name)
+	res = strings.ReplaceAll(res, "{{ .Members }}", strings.Join(band.Members, ", "))
+	res = strings.ReplaceAll(res, "{{ .CreationDate }}", strconv.Itoa(band.CreationDate))
+	res = strings.ReplaceAll(res, "{{ .FirstAlbum }}", band.FirstAlbum)
+	res = strings.ReplaceAll(res, "{{ .Locations }}", band.Locations)
+	res = strings.ReplaceAll(res, "{{ .ConcertDates }}", band.ConcertDates)
+	res = strings.ReplaceAll(res, "{{ .Relations }}", band.Relations)
 
 	return res
 }
@@ -71,6 +86,40 @@ func (h *_MasterHandler) Home(w http.ResponseWriter, r *http.Request) {
 	res := strings.ReplaceAll(h._htmls["index.html"], "{{ .BandPreviewCards }}", previewCards)
 
 	fmt.Fprintf(w, "%v", res)
+}
+
+// --------------------------------------------------------------------------------------|
+
+func (h *_MasterHandler) Card(w http.ResponseWriter, r *http.Request) {
+	var artists []utils.BandCard
+	var locations utils.Location
+	var dates utils.Dates
+
+	if r.URL.RawQuery == "" {
+		h.error(w, http.StatusNotFound, "Unknown group")
+		return
+	}
+
+	bandName := r.FormValue("bandName")
+
+	if bandName == "" {
+		h.error(w, http.StatusBadRequest, "Bad Request")
+		return
+	}
+
+	utils.GetAPI("https://groupietrackers.herokuapp.com/api/artists", &artists)
+	utils.GetAPI("https://groupietrackers.herokuapp.com/api/locations/1", &locations)
+	utils.GetAPI("https://groupietrackers.herokuapp.com/api/dates/1", &dates)
+
+	var bandCard string
+	for _, band := range artists {
+		if band.Name != bandName {
+			continue
+		}
+		bandCard += h.createCard(band) + "\n"
+	}
+
+	fmt.Fprintf(w, "%v", bandCard)
 }
 
 // --------------------------------------------------------------------------------------|

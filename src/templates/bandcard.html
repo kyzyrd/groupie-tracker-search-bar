@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .BandName }}</title>
+    <link rel="stylesheet" href="/src/css/bandcard.css">
+</head>
+<body>
+    <div class="band-info">
+        <img src="{{ .Image }}" alt="{{ .BandName }}">
+        <h1>{{ .BandName }}</h1>
+        <div class="detail">
+            <span>Members:</span> {{ .Members }}
+        </div>
+        <div class="detail">
+            <span>Creation Date:</span> {{ .CreationDate }}
+        </div>
+        <div class="detail">
+            <span>First Album:</span> {{ .FirstAlbum }}
+        </div>
+        <div class="detail">
+            <span>Locations:</span> {{ .Locations }}
+        </div>
+        <div class="detail">
+            <span>Concert Dates:</span> {{ .ConcertDates }}
+        </div>
+        <div class="detail">
+            <span>Relations:</span> {{ .Relations }}
+        </div>
+    </div>
+</body>
+</html>

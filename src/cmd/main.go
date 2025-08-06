@@ -28,6 +28,7 @@ func main() {
 
 	http.Handle(browserSrc, http.StripPrefix(browserSrc, http.FileServer(http.Dir(realSrc))))
 	http.HandleFunc("/", mh.Home)
+	http.HandleFunc("/fullcard/", mh.Card)
 
 	addr := fmt.Sprintf("%s:%d", ip, port)
 	fmt.Printf("server runing on {http://%s}\n", addr)

@@ -38,14 +38,14 @@ type Band struct {
 }
 
 type Location struct {
-	ID        int    `json:"id"`
-	Locations string `json:"locations"`
-	Dates     string `json:"dates"`
+	ID        int      `json:"id"`
+	Locations []string `json:"locations"`
+	Dates     string   `json:"dates"`
 }
 
 type Dates struct {
-	ID    int    `json:"id"`
-	Dates string `json:"dates"`
+	ID    int      `json:"id"`
+	Dates []string `json:"dates"`
 }
 
 type Relation struct {
