@@ -30,7 +30,7 @@ main {
     padding-top: 80px; /* Отступ сверху, чтобы не перекрывался хедер */
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start; 
 }
 
 /* Стили для центрального блока */
@@ -38,14 +38,15 @@ main {
     background-color: #fff;
     padding: 40px 60px;
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* Легкая тень */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     text-align: center;
-    width: 100%; /* Растягиваем по ширине */
-    max-width: 1000px; /* Ограничиваем ширину контента */
-    height: 100%; /* Занимает всю высоту экрана */
+    width: 100%;
+    max-width: 1000px;
+    max-height: calc(100vh - 120px); /* Ограничиваем высоту */
+    overflow-y: auto; /* Включаем прокрутку, если контента больше, чем контейнер */
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
 }
 
 /* Стили для заголовка */

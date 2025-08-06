@@ -9,6 +9,8 @@ import (
 	"strings"
 )
 
+// --------------------------------------------------------------------------------------|
+
 type MasterHandler = *_MasterHandler
 type _MasterHandler struct {
 	_htmls map[string]string
@@ -57,14 +59,14 @@ func (h *_MasterHandler) createPreviewCard(img, name string) string {
 
 func (h *_MasterHandler) Home(w http.ResponseWriter, r *http.Request) {
 	var previewCards string
-
 	var artists []utils.Band
+
 	utils.GetAPI("https://groupietrackers.herokuapp.com/api/artists", &artists)
 
 	for _, band := range artists {
 		previewCards += h.createPreviewCard(band.Image, band.Name) + "\n"
 	}
-	fmt.Println(previewCards)
+	// fmt.Println(previewCards)
 
 	res := strings.ReplaceAll(h._htmls["index.html"], "{{ .BandPreviewCards }}", previewCards)
 

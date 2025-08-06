@@ -11,7 +11,7 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Printf("Usage: ./server <static_dir_path>\n")
+		fmt.Printf("Usage: ./server <static_dir_path>\n") // update the message
 		os.Exit(1)
 	}
 	browserSrc := "/src/"

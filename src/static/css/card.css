@@ -4,6 +4,8 @@
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* Автоматическая сетка */
     gap: 20px; /* Отступы между карточками */
     padding: 20px;
+    max-height: calc(100vh - 160px); /* Учитываем высоту хедера и отступы */
+    overflow-y: auto; /* Прокрутка только для карточек */
 }
 
 /* Стили для каждой карточки */

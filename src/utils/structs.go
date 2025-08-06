@@ -1,12 +1,15 @@
 package utils
 
+// ---------------------------------------------------------------------------------------|
+
 type Base struct {
 	// cards
 	// Bands
 	// Locations
 	// Dates
-
 }
+
+// ---------------------------------------------------------------------------------------|
 
 type BandCard struct {
 	ID           int      `json:"id"`
@@ -19,6 +22,8 @@ type BandCard struct {
 	ConcertDates string   `json:"concertDates"`
 	Relations    string   `json:"relations"`
 }
+
+// ---------------------------------------------------------------------------------------|
 
 type Band struct {
 	ID           int      `json:"id"`
