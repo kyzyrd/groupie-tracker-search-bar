@@ -2,25 +2,20 @@ package utils
 
 // ---------------------------------------------------------------------------------------|
 
-type Base struct {
-	// cards
-	// Bands
-	// Locations
-	// Dates
-}
+type Base = map[int]BandCard
 
 // ---------------------------------------------------------------------------------------|
 
 type BandCard struct {
-	ID           int      `json:"id"`
-	Image        string   `json:"image"`
-	Name         string   `json:"name"`
-	Members      []string `json:"members"`
-	CreationDate int      `json:"creationDate"`
-	FirstAlbum   string   `json:"firstAlbum"`
-	Locations    string   `json:"locations"`
-	ConcertDates string   `json:"concertDates"`
-	Relations    string   `json:"relations"`
+	ID           int        `json:"id"`
+	Image        string     `json:"image"`
+	Name         string     `json:"name"`
+	Members      []string   `json:"members"`
+	CreationDate int        `json:"creationDate"`
+	FirstAlbum   string     `json:"firstAlbum"`
+	Locations    []Location `json:"locations"`
+	ConcertDates []Dates    `json:"concertDates"`
+	Relations    []Relation `json:"relations"`
 }
 
 // ---------------------------------------------------------------------------------------|
@@ -49,6 +44,6 @@ type Dates struct {
 }
 
 type Relation struct {
-	ID            int    `json:"id"`
-	DatesLocation string `json:"datesLocations"`
+	ID            int               `json:"id"`
+	DatesLocation map[string]string `json:"datesLocations"`
 }

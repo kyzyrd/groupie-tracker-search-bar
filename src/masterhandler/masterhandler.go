@@ -48,9 +48,16 @@ func CreateNewMasterHandler(htmlDir string) (MasterHandler, error) {
 
 // --------------------------------------------------------------------------------------|
 
+var count int = 0
+
 func (h *_MasterHandler) createPreviewCard(img, name string) string {
 	res := strings.ReplaceAll(h._htmls["previewcard.html"], "{{ .Image }}", img)
 	res = strings.ReplaceAll(res, "{{ .BandName }}", name)
+
+	if count < 2 {
+		fmt.Printf("one PreviewCard\n%s", res)
+		count++
+	}
 
 	return res
 }
@@ -63,9 +70,9 @@ func (h *_MasterHandler) createCard(band utils.BandCard) string {
 	res = strings.ReplaceAll(res, "{{ .Members }}", strings.Join(band.Members, ", "))
 	res = strings.ReplaceAll(res, "{{ .CreationDate }}", strconv.Itoa(band.CreationDate))
 	res = strings.ReplaceAll(res, "{{ .FirstAlbum }}", band.FirstAlbum)
-	res = strings.ReplaceAll(res, "{{ .Locations }}", band.Locations)
-	res = strings.ReplaceAll(res, "{{ .ConcertDates }}", band.ConcertDates)
-	res = strings.ReplaceAll(res, "{{ .Relations }}", band.Relations)
+	// res = strings.ReplaceAll(res, "{{ .Locations }}", band.Locations)
+	// res = strings.ReplaceAll(res, "{{ .ConcertDates }}", band.ConcertDates)
+	// res = strings.ReplaceAll(res, "{{ .Relations }}", band.Relations)
 
 	return res
 }
@@ -81,7 +88,7 @@ func (h *_MasterHandler) Home(w http.ResponseWriter, r *http.Request) {
 	for _, band := range artists {
 		previewCards += h.createPreviewCard(band.Image, band.Name) + "\n"
 	}
-	// fmt.Println(previewCards)
+	fmt.Fprintln(os.Stderr, previewCards)
 
 	res := strings.ReplaceAll(h._htmls["index.html"], "{{ .BandPreviewCards }}", previewCards)
 
