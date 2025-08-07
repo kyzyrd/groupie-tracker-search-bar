@@ -1,40 +1,64 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
-	"groupie-tracker/masterhandler"
 	"net/http"
 	"os"
+
+	"groupie-tracker/internal/masterhandler"
+	"groupie-tracker/internal/utils"
 )
 
 //---------------------------------------------------------------------------------------|
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Printf("Usage: ./server <static_dir_path>\n") // update the message
-		os.Exit(1)
-	}
-	browserSrc := "/src/"
-	realSrc := os.Args[1]
-
-	ip := "localhost"
-	port := 8080
-
-	mh, err := masterhandler.CreateNewMasterHandler("../templates")
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err.Error())
+		fmt.Printf("Usage: ./server <srv_config.json>\n")
 		os.Exit(1)
 	}
 
-	http.Handle(browserSrc, http.StripPrefix(browserSrc, http.FileServer(http.Dir(realSrc))))
+	addr := initSrv(os.Args[1])
+
+	fmt.Printf("server runing on {http://%s}\n", addr)
+	err := http.ListenAndServe(addr, nil)
+	utils.CheckErr(err)
+}
+
+// ---------------------------------------------------------------------------------------|
+
+func initSrv(configPath string) string {
+	conf, err := loadConfig(configPath)
+	utils.CheckErr(err)
+
+	mh, err := masterhandler.CreateNewMasterHandler(conf.TemplatePath)
+	utils.CheckErr(err)
+
+	http.Handle(conf.BrowserSrc, createSrcHandler(conf.BrowserSrc, conf.StaticPath))
 	http.HandleFunc("/", mh.Home)
 	http.HandleFunc("/fullcard/", mh.Card)
 
-	addr := fmt.Sprintf("%s:%d", ip, port)
-	fmt.Printf("server runing on {http://%s}\n", addr)
-	err = http.ListenAndServe(addr, nil)
+	return fmt.Sprintf("%s:%d", conf.IP, conf.Port)
+}
+
+func loadConfig(filePath string) (*utils.SrvConfig, error) {
+	var conf utils.SrvConfig
+
+	content, err := os.ReadFile(filePath)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err.Error())
-		os.Exit(1)
+		return nil, err
 	}
+
+	if err := json.Unmarshal(content, &conf); err != nil {
+		return nil, err
+	}
+
+	return &conf, nil
+}
+
+func createSrcHandler(browserSrc, staticPath string) http.Handler {
+	srcHandler := http.FileServer(http.Dir(staticPath))
+	srcHandler = http.StripPrefix(browserSrc, srcHandler)
+
+	return srcHandler
 }

@@ -2,8 +2,10 @@ package utils
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
+	"os"
 )
 
 // ---------------------------------------------------------------------------------------|
@@ -17,5 +19,14 @@ func GetAPI(url string, data any) {
 
 	if err := json.NewDecoder(resp.Body).Decode(data); err != nil {
 		log.Fatal(err)
+	}
+}
+
+// ---------------------------------------------------------------------------------------|
+
+func CheckErr(err error) {
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err.Error())
+		os.Exit(1)
 	}
 }

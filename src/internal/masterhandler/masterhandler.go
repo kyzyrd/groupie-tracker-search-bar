@@ -2,25 +2,28 @@ package masterhandler
 
 import (
 	"fmt"
-	"groupie-tracker/utils"
 	"html/template"
 	"log"
 	"net/http"
 	"os"
 	"strconv"
 	"strings"
+
+	"groupie-tracker/internal/utils"
 )
 
 // --------------------------------------------------------------------------------------|
 
-type MasterHandler = *_MasterHandler
-type _MasterHandler struct {
-	_htmls     map[string]string
-	_artists   []utils.Artist
-	_locations map[int][]string
-	_dates     map[int][]string
-	_relations map[int]map[string][]string
-}
+type (
+	MasterHandler  = *_MasterHandler
+	_MasterHandler struct {
+		_htmls     map[string]string
+		_artists   []utils.Artist
+		_locations map[int][]string
+		_dates     map[int][]string
+		_relations map[int]map[string][]string
+	}
+)
 
 // --------------------------------------------------------------------------------------|
 
@@ -71,8 +74,8 @@ func (h *_MasterHandler) createPreviewCard(img, name string) string {
 
 func formatDatesLocations(dl map[string][]string) string {
 	var result []string
-	//re := regexp.MustCompile(`[-_]+`)
-	//result := re.ReplaceAllString(name, " ")
+	// re := regexp.MustCompile(`[-_]+`)
+	// result := re.ReplaceAllString(name, " ")
 	for loc, dates := range dl {
 		if len(dates) == 0 {
 			continue
@@ -90,7 +93,6 @@ func (h *_MasterHandler) createCard(band utils.Band) (string, error) {
 		"join":        strings.Join,
 		"formatDates": formatDatesLocations,
 	}).Parse(h._htmls["bandcard.html"])
-
 	if err != nil {
 		return "", err
 	}

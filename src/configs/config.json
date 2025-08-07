@@ -1,0 +1,9 @@
+{
+	"staticPath": "static",
+	"templatePath": "template",
+	"ip": "127.0.0.1",
+	"port": 8080,
+	"browserSrc": "/src/",
+	"patternHome": "/",
+	"patternBandInfo": "/band/"
+}

@@ -1,5 +1,15 @@
 package utils
 
+type SrvConfig struct {
+	StaticPath      string `json:"staticPath"`
+	TemplatePath    string `json:"templatePath"`
+	IP              string `json:"ip"`
+	Port            uint16 `json:"port"`
+	BrowserSrc      string `json:"browserSrc"`
+	PatternHome     string `json:"patternHome"`
+	PatternBandInfo string `json:"patternBandInfo"`
+}
+
 type Base = map[int]Band
 
 type Band struct {
