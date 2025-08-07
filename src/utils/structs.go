@@ -1,26 +1,22 @@
 package utils
 
-// ---------------------------------------------------------------------------------------|
-
-type Base = map[int]BandCard
-
-// ---------------------------------------------------------------------------------------|
-
-type BandCard struct {
-	ID           int        `json:"id"`
-	Image        string     `json:"image"`
-	Name         string     `json:"name"`
-	Members      []string   `json:"members"`
-	CreationDate int        `json:"creationDate"`
-	FirstAlbum   string     `json:"firstAlbum"`
-	Locations    []Location `json:"locations"`
-	ConcertDates []Dates    `json:"concertDates"`
-	Relations    []Relation `json:"relations"`
-}
-
-// ---------------------------------------------------------------------------------------|
+type Base = map[int]Band
 
 type Band struct {
+	ID             int                 `json:"id"`
+	Image          string              `json:"image"`
+	Name           string              `json:"name"`
+	Members        []string            `json:"members"`
+	CreationDate   int                 `json:"creationDate"`
+	FirstAlbum     string              `json:"firstAlbum"`
+	Locations      []string            `json:"locations"`
+	ConcertDates   []string            `json:"concertDates"`
+	DatesLocations map[string][]string `json:"datesLocations"`
+}
+
+// --------------------------------------------------------------------------------------|
+
+type Artist struct {
 	ID           int      `json:"id"`
 	Image        string   `json:"image"`
 	Name         string   `json:"name"`
@@ -31,6 +27,8 @@ type Band struct {
 	ConcertDates string   `json:"concertDates"`
 	Relations    string   `json:"relations"`
 }
+
+// --------------------------------------------------------------------------------------|
 
 type Location struct {
 	ID        int      `json:"id"`
@@ -44,6 +42,24 @@ type Dates struct {
 }
 
 type Relation struct {
-	ID            int               `json:"id"`
-	DatesLocation map[string]string `json:"datesLocations"`
+	ID             int                 `json:"id"`
+	DatesLocations map[string][]string `json:"datesLocations"`
+}
+
+// --------------------------------------------------------------------------------------|
+
+type Data struct {
+	Index []Band `json:"index"`
+}
+
+type LocationsData struct {
+	Index []Location `json:"index"`
+}
+
+type DatesData struct {
+	Index []Dates `json:"index"`
+}
+
+type RelationsData struct {
+	Index []Relation `json:"index"`
 }
