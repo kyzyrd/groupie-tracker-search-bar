@@ -84,11 +84,11 @@ func formatDatesLocations(dl map[string][]string) string {
 // --------------------------------------------------------------------------------------|
 
 func (h *_MasterHandler) createCard(band utils.Band) (string, error) {
-	tmpl := template.New("bandcard.html").Funcs(template.FuncMap{
-		"join": strings.Join,
-	})
+	tmpl, err := template.New("bandcard.html").Funcs(template.FuncMap{
+		"join":        strings.Join,
+		"formatDates": formatDatesLocations,
+	}).Parse(h._htmls["bandcard.html"])
 
-	tmpl, err := tmpl.Parse(h._htmls["bandcard.html"])
 	if err != nil {
 		return "", err
 	}

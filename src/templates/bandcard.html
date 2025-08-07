@@ -27,7 +27,7 @@
        <p><strong>Concerts by Location:</strong></p>
             <ul class="locations">
                 {{ range $loc, $dates := .DatesLocations }}
-                    <li><strong>{{ $loc }}</strong>: {{ join $dates ", " }}</li>
+                    <li><strong>{{ $loc }}</strong>: {{ join $dates ",\n" }}</li>
                 {{ end }}
         </ul>
     </div>
