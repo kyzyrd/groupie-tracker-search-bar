@@ -71,6 +71,8 @@ func (h *_MasterHandler) createPreviewCard(img, name string) string {
 
 func formatDatesLocations(dl map[string][]string) string {
 	var result []string
+	//re := regexp.MustCompile(`[-_]+`)
+	//result := re.ReplaceAllString(name, " ")
 	for loc, dates := range dl {
 		if len(dates) == 0 {
 			continue

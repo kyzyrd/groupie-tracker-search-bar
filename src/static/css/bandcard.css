@@ -5,7 +5,7 @@ body {
     padding: 0;
     display: flex;
     justify-content: center;
-    align-items: start;
+    align-items: center;
     min-height: 100vh;
 }
 
@@ -18,6 +18,20 @@ body {
     width: 90%;
     max-width: 800px;
     text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Центрирование изображения */
+}
+
+.band-info img {
+    max-width: 50%; /* Уменьшенная ширина изображения для баланса */
+    height: auto;
+    margin-bottom: 20px; /* Отступ от текста */
+}
+
+.band-info .detail {
+    width: 100%; /* Полная ширина для текста */
+    text-align: left; /* Текст выравнивается слева */
 }
 
 .band-info ul {
@@ -44,6 +58,7 @@ h1 {
     font-size: 2.5em;
     color: #333;
     margin-bottom: 10px;
+    text-align: left; /* Заголовок слева */
 }
 
 .locations {
