@@ -6,8 +6,6 @@ import (
 	"net/http"
 )
 
-// ---------------------------------------------------------------------------------------|
-
 func GetAPI(url string, data any) error {
 	resp, err := http.Get(url)
 	if err != nil {

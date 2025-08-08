@@ -11,20 +11,19 @@
         <img src="{{ .Image }}" alt="{{ .Name }}">
         <h1>{{ .Name }}</h1>
 
-    <div class="detail">
-        <p><strong>Members:</strong></p>
+        <div class="detail">
+            <p><strong>Members:</strong></p>
             <ul>
                 {{ range .Members }}
                     <li>{{ . }}</li>
                 {{ end }}
             </ul>
-
             <p><strong>Formed:</strong> {{ .CreationDate }}</p>
             <p><strong>First Album:</strong> {{ .FirstAlbum }}</p>
         </div>
 
-    <div class="detail">
-       <p><strong>Concerts by Location:</strong></p>
+        <div class="detail">
+           <p><strong>Concerts by Location:</strong></p>
             <ul class="locations">
                 {{ range $loc, $dates := .DatesLocations }}
                     <li><strong>{{ $loc }}</strong>: 
@@ -33,7 +32,8 @@
                         {{ end }}
                     </li>
                 {{ end }}
-        </ul>
+            </ul>
+        </div>
     </div>
 </body>
 </html>

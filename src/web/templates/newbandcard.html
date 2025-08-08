@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Информация о группе</title>
+	<style>
+		body {
+			font-family: sans-serif;
+			background-color: #222326;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			min-height: 100vh;
+			margin: 0;
+			padding: 20px;
+		}
+		.group-container {
+			display: grid;
+			grid-template-columns: 1fr 2fr; /* Левая колонка 1 часть, правая 2 части */
+			gap: 30px;
+			background-color: #2f3034;
+			padding: 20px;
+			border-radius: 8px;
+			box-shadow: 2px 2px 6px #111;
+			max-width: 900px;
+			width: 100%;
+		}
+		.left-panel {
+			align-items: center;
+			display: flex;
+			flex-direction: column;
+		}
+		.group-image img {
+			display: flex;
+			max-width: 100%;
+			height: auto;
+			border-radius: 8px;
+			margin: 10px;
+			box-shadow: 2px 2px 6px #111;
+		}
+		.group-name {
+			font-size: 18px;
+			color: #aaa;
+			font-weight: bold;
+			text-align: center;
+			text-shadow: 1px 1px 4px #111;
+		}
+		.group-details {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+		.info-item {
+			padding: 10px;
+			background-color: #e8e4e4;
+			box-shadow: 2px 2px 6px #111;
+			border-radius: 4px;
+		}
+		.info-item h3, .info-item p {
+			margin: 0;
+		}
+		.info-item ul {
+			list-style-type: none;
+			padding: 0;
+			margin: 0;
+		}
+		.right-panel {
+			padding-left: 20px;
+			border-left: 1px solid #eee;
+		}
+		h2 {
+			margin-top: 0;
+			color: #f9f9f9;
+			text-shadow: 2px 2px 4px #111;
+		}
+		.concerts-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+			gap: 15px;
+			margin-top: 15px;
+		}
+		.concert-card {
+			background-color: #e8e4e4;
+			padding: 15px;
+			border-radius: 8px;
+			box-shadow: 2px 2px 4px #111;
+		}
+		.concert-card h4 {
+			margin: 0 0 5px 0;
+			color: #333;
+		}
+		.concert-card p {
+			margin: 0;
+			font-size: 0.9em;
+			color: #666;
+		}
+	</style>
+</head>
+<body>
+
+<div class="group-container">
+	<div class="left-panel">
+		<div class="group-image">
+			<img src="https://groupietrackers.herokuapp.com/api/images/scorpions.jpeg" alt="Изображение группы">
+			<p class="group-name">{{ .Name }}</p>
+		</div>
+		<div class="group-details">
+			<div class="info-item">
+				<h3>Members</h3>
+				<ul>{{ .Members }}</ul>
+					<!-- <li>Имя участника 1 (вокал)</li>
+					<li>Имя участника 2 (гитара)</li>
+					<li>Имя участника 3 (бас)</li>
+					<li>Имя участника 4 (ударные)</li> -->
+			</div>
+			<div class="info-item">
+				<h3>Formed</h3>
+				<p>{{ .CreationDate }}</p>
+			</div>
+			<div class="info-item">
+				<h3>First album</h3>
+				<p>{{ .FirstAlbum }}</p>
+			</div>
+		</div>
+	</div>
+
+	<div class="right-panel">
+		<h2>Concerts by Location</h2>
+		<div class="concerts-grid">
+			{{ .DatesLocations }}
+			<!-- <div class="concert-card">
+				<h4>osaka-japan</h4>
+				<p>28-01-2020</p>
+				<p>28-01-2020</p>
+				<p>28-01-2020</p>
+				<p>28-01-2020</p>
+			</div> -->
+		</div>
+	</div>
+</div>
+
+</body>
+</html>

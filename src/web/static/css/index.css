@@ -2,7 +2,7 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background-color: #f4f4f9;
+    background-color: #222326;
 }
 
 /* Стили для хедера */
@@ -34,20 +34,38 @@ main {
 }
 
 .content-box {
-    background-color: #fff;
+    background-color: #2f3034;
     padding: 40px 60px;
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+	box-shadow: 2px 2px 6px #111;
     align-self: center;
     text-align: center;
     width: 100%;
     max-width: 1000px;
     height: calc(100% - 80px);
     overflow-y: auto;
+
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
 }
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+::-webkit-scrollbar-track {
+  display: none;
+}
+
+::-webkit-scrollbar-thumb {
+  display: none;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  display: none;
+}
+
 
 /* Стили для заголовка */
 .content-box h1 {

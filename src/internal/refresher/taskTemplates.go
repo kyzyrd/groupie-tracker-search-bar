@@ -8,16 +8,16 @@ func taskTemplates(files *map[string]string, Path string, taskCtrl *_taskCtrl) {
 
 		freshTemplates, err := updateTemplates(Path)
 
-		// lock taskCtrl._mUpdate
-		if err == nil {
+		taskCtrl._mDataUpdate.Lock()
+		if freshTemplates != nil {
 			*files = freshTemplates
 		}
-		// unlock taskCtrl._mUpdate
+		taskCtrl._mDataUpdate.Unlock()
 
-		// lock taskCtrl._mTask
+		taskCtrl._mDataUpdate.Lock()
 		taskCtrl._err = err
 		taskCtrl._status = _STATUS_SLEEP
-		// unlock taskCtrl._mTask
+		taskCtrl._mDataUpdate.Unlock()
 	}
 }
 
