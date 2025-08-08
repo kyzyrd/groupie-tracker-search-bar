@@ -7,7 +7,6 @@ body {
 
 /* Стили для хедера */
 header {
-    position: fixed;
     top: 0;
     left: 0;
     right: 0;
@@ -21,29 +20,30 @@ header {
     color: #50d7e9;
     font-size: 70px; /* Увеличен размер шрифта */
     font-weight: bold;
-    text-align: left; /* Выравнивание текста по левому краю */
+    text-align: left;
+    text-shadow: 3px 4px 4px rgba(0, 0, 0, 0.2);
 }
 
 /* Стили для основной части страницы */
 main {
-    height: 100vh; /* Занимает всю высоту экрана */
-    padding-top: 80px; /* Отступ сверху, чтобы не перекрывался хедер */
+    height: calc(100vh - 151px); /* Занимает всю высоту экрана */
+    padding: 20px;
     display: flex;
     justify-content: center;
     align-items: flex-start; 
 }
 
-/* Стили для центрального блока */
 .content-box {
     background-color: #fff;
     padding: 40px 60px;
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    align-self: center;
     text-align: center;
     width: 100%;
     max-width: 1000px;
-    max-height: calc(100vh - 120px); /* Ограничиваем высоту */
-    overflow-y: auto; /* Включаем прокрутку, если контента больше, чем контейнер */
+    height: calc(100% - 80px);
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;

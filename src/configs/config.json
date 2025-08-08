@@ -1,6 +1,6 @@
 {
-	"staticPath": "static",
-	"templatePath": "template",
+	"staticPath": "web/static/",
+	"templatePath": "web/templates/",
 	"ip": "127.0.0.1",
 	"port": 8080,
 	"browserSrc": "/src/",

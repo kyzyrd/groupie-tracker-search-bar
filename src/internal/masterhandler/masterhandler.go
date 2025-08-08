@@ -27,9 +27,9 @@ type (
 
 // --------------------------------------------------------------------------------------|
 
-func CreateNewMasterHandler(htmlDir string) (MasterHandler, error) {
-	if !strings.HasSuffix(htmlDir, "/") {
-		htmlDir += "/"
+func CreateNewMasterHandler(templatePath string) (MasterHandler, error) {
+	if !strings.HasSuffix(templatePath, "/") {
+		templatePath += "/"
 	}
 
 	handler := &_MasterHandler{
@@ -40,7 +40,7 @@ func CreateNewMasterHandler(htmlDir string) (MasterHandler, error) {
 	}
 
 	// Загружаем все HTML-шаблоны
-	templates, err := os.ReadDir(htmlDir)
+	templates, err := os.ReadDir(templatePath)
 	if err != nil {
 		return nil, err
 	}
@@ -48,7 +48,7 @@ func CreateNewMasterHandler(htmlDir string) (MasterHandler, error) {
 		if template.IsDir() {
 			continue
 		}
-		data, err := os.ReadFile(htmlDir + template.Name())
+		data, err := os.ReadFile(templatePath + template.Name())
 		if err != nil {
 			return nil, err
 		}
@@ -145,7 +145,7 @@ func (h *_MasterHandler) Card(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	// w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	fmt.Fprint(w, html)
 }
 
