@@ -26,7 +26,7 @@ func (h *_MasterHandler) Card(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	html, err := h.createCard_newVersion(band)
+	html, err := h.createCard(band)
 	if err != nil {
 		h.error(w, http.StatusInternalServerError, "Failed to render template")
 		return
@@ -37,7 +37,7 @@ func (h *_MasterHandler) Card(w http.ResponseWriter, r *http.Request) {
 
 // --------------------------------------------------------------------------------------|
 
-func (h *_MasterHandler) createCard_newVersion(band utils.Band) (string, error) {
+func (h *_MasterHandler) createCard(band utils.Band) (string, error) {
 	var members, datesLocations, dates string
 
 	for _, member := range band.Members {
