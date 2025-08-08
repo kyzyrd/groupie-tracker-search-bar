@@ -21,7 +21,6 @@ body {
   padding: 1rem;
 }
 
-/* Container */
 .container {
   background-color: white;
   padding: 3rem;
@@ -32,7 +31,6 @@ body {
   text-align: center;
 }
 
-/* Typography */
 h1 {
   font-size: 7.5rem;
   font-weight: bold;
@@ -46,7 +44,6 @@ p {
   color: #555;
 }
 
-/* Button / link */
 .go-home {
   display: inline-block;
   margin-top: 2rem;
@@ -63,7 +60,6 @@ p {
   background-color: #555;
 }
 
-/* Responsive tweaks */
 @media (max-width: 480px) {
   h1 {
     font-size: 4rem;

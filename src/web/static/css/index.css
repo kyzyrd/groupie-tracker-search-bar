@@ -24,23 +24,21 @@ header {
     top: 0;
     left: 0;
     right: 0;
-    background-color: #7d7c82;
+    background-color: transparent;
     padding: 15px 30px;
     z-index: 10;
 }
 
-/* Стили для текста логотипа */
 .logo {
     color: #50d7e9;
-    font-size: 70px; /* Увеличен размер шрифта */
+    font-size: 70px; 
     font-weight: bold;
-    text-align: left;
+    text-align: center;
     text-shadow: 3px 4px 4px rgba(0, 0, 0, 0.2);
 }
 
-/* Стили для основной части страницы */
 main {
-    height: calc(100vh - 151px); /* Занимает всю высоту экрана */
+    height: calc(100vh - 151px);
     padding: 20px;
     display: flex;
     justify-content: center;
@@ -64,15 +62,12 @@ main {
     justify-content: flex-start;
 }
 
-
-/* Стили для заголовка */
 .content-box h1 {
     font-size: 36px;
     color: #333;
     margin-bottom: 20px;
 }
 
-/* Стили для текста */
 .content-box p {
     font-size: 18px;
     color: #555;

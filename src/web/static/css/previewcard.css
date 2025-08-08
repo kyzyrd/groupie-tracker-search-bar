@@ -1,14 +1,12 @@
-/* Сетка карточек */
 .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* Автоматическая сетка */
-    gap: 20px; /* Отступы между карточками */
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); 
+    gap: 20px; 
     padding: 20px;
-    max-height: calc(100vh - 160px); /* Учитываем высоту хедера и отступы */
-    overflow-y: auto; /* Прокрутка только для карточек */
+    max-height: calc(100vh - 160px); 
+    overflow-y: auto; 
 }
 
-/* Стили для каждой карточки */
 .card {
     background-color: #e8e4e4;
     border-radius: 8px;
@@ -21,23 +19,20 @@
     justify-content: space-between;
 }
 
-/* Эффект при наведении */
 .card:hover {
     transform: translateY(-5px);
     box-shadow: 8px 8px 16px #222;
 }
 
-/* Стили для изображения в карточке */
 .card img {
     max-width: 100%;
     border-radius: 8px;
 	box-shadow: 4px 4px 6px #777;
     object-fit: cover;
-    height: 200px; /* Фиксированная высота изображения */
+    height: 200px; 
     margin-bottom: 10px;
 }
 
-/* Стили для текста (название) карточки */
 .card .card-title {
     font-size: 18px;
     color: #333;

@@ -21,18 +21,18 @@ body {
     text-align: left;
     display: flex;
     flex-direction: column;
-    align-items: center; /* Центрирование изображения */
+    align-items: center; 
 }
 
 .band-info img {
-    max-width: 50%; /* Уменьшенная ширина изображения для баланса */
+    max-width: 50%; 
     height: auto;
-    margin-bottom: 20px; /* Отступ от текста */
+    margin-bottom: 20px; 
 }
 
 .band-info .detail {
-    width: 100%; /* Полная ширина для текста */
-    text-align: left; /* Текст выравнивается слева */
+    width: 100%;  
+    text-align: left; 
 }
 
 .band-info ul {
@@ -59,7 +59,7 @@ h1 {
     font-size: 2.5em;
     color: #333;
     margin-bottom: 10px;
-    text-align: left; /* Заголовок слева */
+    text-align: left; 
 }
 
 .locations {
