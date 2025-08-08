@@ -12,7 +12,6 @@ import (
 func taskBase(base *utils.Base, artistsAPI, relationAPI string, taskCtrl *_taskCtrl) {
 	for {
 		<-taskCtrl._needUpdate
-
 		freshBase, err := updateBase(artistsAPI, relationAPI)
 
 		taskCtrl._mDataUpdate.Lock()
@@ -46,7 +45,9 @@ func updateBase(artistsAPI, relationAPI string) (utils.Base, error) {
 
 func loadData(artistsAPI, relationAPI string) ([]utils.Artist, []utils.Relation, error) {
 	var artists []utils.Artist
-	var relations []utils.Relation
+	var relations struct {
+		Index []utils.Relation `json:"index"`
+	}
 
 	err := getAPI(artistsAPI, &artists)
 	if err != nil {
@@ -57,7 +58,7 @@ func loadData(artistsAPI, relationAPI string) ([]utils.Artist, []utils.Relation,
 		return nil, nil, err
 	}
 
-	return artists, relations, nil
+	return artists, relations.Index, nil
 }
 
 // ---------------------------------------------------------------------------------------|

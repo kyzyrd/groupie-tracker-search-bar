@@ -8,6 +8,7 @@ type SrvConfig struct {
 	BrowserSrc      string `json:"browserSrc"`
 	PatternHome     string `json:"patternHome"`
 	PatternBandInfo string `json:"patternBandInfo"`
+	UpdateTimeout   int64  `json:"updateTimeout"`
 }
 
 type Base = map[string]Band

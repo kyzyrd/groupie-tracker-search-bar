@@ -31,7 +31,7 @@ func initSrv(configPath string) string {
 	conf, err := loadConfig(configPath)
 	utils.CheckErr(err)
 
-	mh, err := masterhandler.CreateNewMasterHandler(conf.TemplatePath)
+	mh, err := masterhandler.CreateNewMasterHandler(conf.TemplatePath, conf.UpdateTimeout)
 	utils.CheckErr(err)
 
 	http.Handle(conf.BrowserSrc, createSrcHandler(conf.BrowserSrc, conf.StaticPath))

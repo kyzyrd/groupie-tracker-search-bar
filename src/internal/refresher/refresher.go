@@ -2,6 +2,7 @@ package refresher
 
 import (
 	"sync"
+	"time"
 
 	"groupie-tracker/internal/utils"
 )
@@ -27,18 +28,24 @@ type _taskCtrl struct {
 type RefresherArgs struct {
 	Templates                             *map[string]string
 	Base                                  *utils.Base
+	UpdateTimeout                         int64
 	TemplatePath, ArtistsAPI, RelationAPI string
 	MTemplate, MBase                      *Mutex
 }
 
 type Refresher struct {
-	_ctrlTemplates _taskCtrl
-	_ctrlBase      _taskCtrl
+	_ctrlTemplates        _taskCtrl
+	_ctrlBase             _taskCtrl
+	_updateTimeout        int64
+	_lastCallTemplateTime int64
+	_lastCallBaseTime     int64
 }
 
 // ---------------------------------------------------------------------------------------|
 
-func CreateNewRefresher(args RefresherArgs) Refresher {
+func CreateNewRefresher(args RefresherArgs) *Refresher {
+	curTime := time.Now().UnixMilli()
+
 	newRefresher := Refresher{
 		_ctrlTemplates: _taskCtrl{
 			_needUpdate:  make(chan bool, 2),
@@ -54,6 +61,9 @@ func CreateNewRefresher(args RefresherArgs) Refresher {
 			_mTask:       &Mutex{},
 			_mDataUpdate: args.MBase,
 		},
+		_lastCallTemplateTime: curTime,
+		_lastCallBaseTime:     curTime,
+		_updateTimeout:        args.UpdateTimeout,
 	}
 
 	newRefresher._ctrlTemplates._needUpdate <- _RUN_TASK
@@ -62,12 +72,17 @@ func CreateNewRefresher(args RefresherArgs) Refresher {
 	go taskTemplates(args.Templates, args.TemplatePath, &newRefresher._ctrlTemplates)
 	go taskBase(args.Base, args.ArtistsAPI, args.RelationAPI, &newRefresher._ctrlBase)
 
-	return newRefresher
+	return &newRefresher
 }
 
 // ---------------------------------------------------------------------------------------|
 
 func (r *Refresher) UpdateTemplates() (err error) {
+	if time.Now().UnixMilli() < r._lastCallTemplateTime+r._updateTimeout {
+		return nil
+	}
+	r._lastCallTemplateTime = time.Now().UnixMilli()
+
 	r._ctrlTemplates._mDataUpdate.Lock()
 	err = r._ctrlTemplates._err
 
@@ -83,6 +98,11 @@ func (r *Refresher) UpdateTemplates() (err error) {
 // ---------------------------------------------------------------------------------------|
 
 func (r *Refresher) UpdateBase() (err error) {
+	if time.Now().UnixMilli() < r._lastCallBaseTime+r._updateTimeout {
+		return nil
+	}
+	r._lastCallBaseTime = time.Now().UnixMilli()
+
 	r._ctrlBase._mDataUpdate.Lock()
 	err = r._ctrlBase._err
 

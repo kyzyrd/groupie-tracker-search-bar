@@ -1,11 +1,15 @@
 package refresher
 
-import "os"
+import (
+	"fmt"
+	"os"
+)
 
 func taskTemplates(files *map[string]string, Path string, taskCtrl *_taskCtrl) {
 	for {
 		<-taskCtrl._needUpdate
 
+		fmt.Printf("taskTemplates\n")
 		freshTemplates, err := updateTemplates(Path)
 
 		taskCtrl._mDataUpdate.Lock()
@@ -26,20 +30,24 @@ func taskTemplates(files *map[string]string, Path string, taskCtrl *_taskCtrl) {
 func updateTemplates(templatesPath string) (map[string]string, error) {
 	freshTemplates := make(map[string]string)
 
+	fmt.Printf("call\n")
 	templatesDir, err := os.ReadDir(templatesPath)
 	if err != nil {
 		return nil, err
 	}
 
-	for _, template := range templatesDir {
-		if template.IsDir() {
+	for _, templ := range templatesDir {
+		if templ.IsDir() {
 			continue
 		}
-		data, err := os.ReadFile(templatesPath + template.Name())
+		data, err := os.ReadFile(templatesPath + templ.Name())
 		if err != nil {
 			return nil, err
 		}
-		freshTemplates[template.Name()] = string(data)
+		// if templ.Name() == "index.html" {
+		// 	fmt.Print(string(data))
+		// }
+		freshTemplates[templ.Name()] = string(data)
 	}
 
 	return freshTemplates, nil

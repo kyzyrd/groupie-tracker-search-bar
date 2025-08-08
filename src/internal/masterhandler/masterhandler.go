@@ -17,39 +17,33 @@ type (
 	_MasterHandler struct {
 		_templates         map[string]string
 		_base              utils.Base
-		_refresher         refresher.Refresher
+		_refresher         *refresher.Refresher
 		_mTemplate, _mBase *refresher.Mutex
-		_artists           []utils.Artist
-		_locations         map[int][]string
-		_dates             map[int][]string
-		_relations         map[int]map[string][]string
 	}
 )
 
 // --------------------------------------------------------------------------------------|
 
-func CreateNewMasterHandler(templatePath string) (MasterHandler, error) {
+func CreateNewMasterHandler(templatePath string, updateTimeout int64) (MasterHandler, error) {
 	if !strings.HasSuffix(templatePath, "/") {
 		templatePath += "/"
 	}
 
 	newMH := &_MasterHandler{
 		_templates: make(map[string]string),
-		_locations: make(map[int][]string),
-		_dates:     make(map[int][]string),
-		_relations: make(map[int]map[string][]string),
 		_mTemplate: &refresher.Mutex{},
 		_mBase:     &refresher.Mutex{},
 	}
 
 	newMH._refresher = refresher.CreateNewRefresher(refresher.RefresherArgs{
-		Templates:    &newMH._templates,
-		Base:         &newMH._base,
-		TemplatePath: templatePath,
-		ArtistsAPI:   "https://groupietrackers.herokuapp.com/api/artists",
-		RelationAPI:  "https://groupietrackers.herokuapp.com/api/relation",
-		MTemplate:    newMH._mTemplate,
-		MBase:        newMH._mBase,
+		Templates:     &newMH._templates,
+		Base:          &newMH._base,
+		TemplatePath:  templatePath,
+		ArtistsAPI:    "https://groupietrackers.herokuapp.com/api/artists",
+		RelationAPI:   "https://groupietrackers.herokuapp.com/api/relation",
+		MTemplate:     newMH._mTemplate,
+		MBase:         newMH._mBase,
+		UpdateTimeout: updateTimeout,
 	})
 
 	return newMH, nil
@@ -57,48 +51,41 @@ func CreateNewMasterHandler(templatePath string) (MasterHandler, error) {
 
 // --------------------------------------------------------------------------------------|
 
-func (h *_MasterHandler) error(w http.ResponseWriter, errStatus int, desc string) {
-	w.WriteHeader(errStatus)
-	errStr := strconv.Itoa(errStatus)
+func (h *_MasterHandler) getTemplate(templateName string) (html string, ok bool) {
+	if err := h._refresher.UpdateTemplates(); err != nil {
+		return "", false
+	}
+
 	h._mTemplate.Lock()
-	html := h._templates["error.html"]
+	html, ok = h._templates[templateName]
 	h._mTemplate.Unlock()
 
-	html = strings.ReplaceAll(html, "{{ .Error }}", errStr)
-	html = strings.ReplaceAll(html, "{{ .Description }}", desc)
-
-	fmt.Fprintf(w, "%v", html)
+	return
 }
 
 // --------------------------------------------------------------------------------------|
 
-func (h *_MasterHandler) RefreshData() error {
-	var artists []utils.Artist
-	var locations utils.LocationsData
-	var dates utils.DatesData
-	var relations utils.RelationsData
-
-	utils.GetAPI("https://groupietrackers.herokuapp.com/api/artists", &artists)
-	utils.GetAPI("https://groupietrackers.herokuapp.com/api/locations", &locations)
-	utils.GetAPI("https://groupietrackers.herokuapp.com/api/dates", &dates)
-	utils.GetAPI("https://groupietrackers.herokuapp.com/api/relation", &relations)
-
-	h._artists = artists
-
-	h._locations = make(map[int][]string)
-	for _, l := range locations.Index {
-		h._locations[l.ID] = l.Locations
+func (h *_MasterHandler) getBand(bandName string) (band utils.Band, found bool) {
+	if err := h._refresher.UpdateBase(); err != nil {
+		return utils.Band{}, false
 	}
 
-	h._dates = make(map[int][]string)
-	for _, d := range dates.Index {
-		h._dates[d.ID] = d.Dates
-	}
+	h._mBase.Lock()
+	band, found = h._base[bandName]
+	h._mBase.Unlock()
 
-	h._relations = make(map[int]map[string][]string)
-	for _, r := range relations.Index {
-		h._relations[r.ID] = r.DatesLocations
-	}
+	return
+}
 
-	return nil
+// --------------------------------------------------------------------------------------|
+
+func (h *_MasterHandler) error(w http.ResponseWriter, errStatus int, desc string) {
+	w.WriteHeader(errStatus)
+	errStr := strconv.Itoa(errStatus)
+
+	html, _ := h.getTemplate("error.html")
+	html = strings.ReplaceAll(html, "{{ .Error }}", errStr)
+	html = strings.ReplaceAll(html, "{{ .Description }}", desc)
+
+	fmt.Fprintf(w, "%v", html)
 }
