@@ -114,9 +114,4 @@ The application uses a **two-level error handling strategy**:
 
 ## Notes
 
-* Ensure `web/templates/` contains:
-  - `index.html`
-  - `previewcard.html`
-  - `bandcard.html`
-  - `error.html`
 * `updateTimeout` in `config.json` is in milliseconds
