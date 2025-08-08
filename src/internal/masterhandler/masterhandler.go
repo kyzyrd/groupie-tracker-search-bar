@@ -24,9 +24,9 @@ type (
 
 // --------------------------------------------------------------------------------------|
 
-func CreateNewMasterHandler(templatePath string, updateTimeout int64) (MasterHandler, error) {
-	if !strings.HasSuffix(templatePath, "/") {
-		templatePath += "/"
+func CreateNewMasterHandler(tmplPath string, updTimeout int64) (MasterHandler, error) {
+	if !strings.HasSuffix(tmplPath, "/") {
+		tmplPath += "/"
 	}
 
 	newMH := &_MasterHandler{
@@ -38,12 +38,12 @@ func CreateNewMasterHandler(templatePath string, updateTimeout int64) (MasterHan
 	newMH._refresher = refresher.CreateNewRefresher(refresher.RefresherArgs{
 		Templates:     &newMH._templates,
 		Base:          &newMH._base,
-		TemplatePath:  templatePath,
+		TemplatePath:  tmplPath,
 		ArtistsAPI:    "https://groupietrackers.herokuapp.com/api/artists",
 		RelationAPI:   "https://groupietrackers.herokuapp.com/api/relation",
 		MTemplate:     newMH._mTemplate,
 		MBase:         newMH._mBase,
-		UpdateTimeout: updateTimeout,
+		UpdateTimeout: updTimeout,
 	})
 
 	return newMH, nil
@@ -51,30 +51,36 @@ func CreateNewMasterHandler(templatePath string, updateTimeout int64) (MasterHan
 
 // --------------------------------------------------------------------------------------|
 
-func (h *_MasterHandler) getTemplate(templateName string) (html string, ok bool) {
+func (h *_MasterHandler) getTemplate(templateName string) (string, error) {
 	if err := h._refresher.UpdateTemplates(); err != nil {
-		return "", false
+		return "", fmt.Errorf("template update failed: %w", err)
 	}
 
 	h._mTemplate.Lock()
-	html, ok = h._templates[templateName]
-	h._mTemplate.Unlock()
+	defer h._mTemplate.Unlock()
 
-	return
+	html, ok := h._templates[templateName]
+	if !ok {
+		return "", fmt.Errorf("template %q not found", templateName)
+	}
+	return html, nil
 }
 
 // --------------------------------------------------------------------------------------|
 
-func (h *_MasterHandler) getBand(bandName string) (band utils.Band, found bool) {
+func (h *_MasterHandler) getBand(bandName string) (utils.Band, error) {
 	if err := h._refresher.UpdateBase(); err != nil {
-		return utils.Band{}, false
+		return utils.Band{}, fmt.Errorf("base update failed: %w", err)
 	}
 
 	h._mBase.Lock()
-	band, found = h._base[bandName]
-	h._mBase.Unlock()
+	defer h._mBase.Unlock()
 
-	return
+	band, found := h._base[bandName]
+	if !found {
+		return utils.Band{}, fmt.Errorf("band %q not found", bandName)
+	}
+	return band, nil
 }
 
 // --------------------------------------------------------------------------------------|
@@ -83,9 +89,14 @@ func (h *_MasterHandler) error(w http.ResponseWriter, errStatus int, desc string
 	w.WriteHeader(errStatus)
 	errStr := strconv.Itoa(errStatus)
 
-	html, _ := h.getTemplate("error.html")
+	html, err := h.getTemplate("error.html")
+	if err != nil {
+		http.Error(w, desc, errStatus)
+		return
+	}
+
 	html = strings.ReplaceAll(html, "{{ .Error }}", errStr)
 	html = strings.ReplaceAll(html, "{{ .Description }}", desc)
 
-	fmt.Fprintf(w, "%v", html)
+	fmt.Fprint(w, html)
 }

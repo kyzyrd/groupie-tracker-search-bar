@@ -35,8 +35,9 @@ func initSrv(configPath string) string {
 	utils.CheckErr(err)
 
 	http.Handle(conf.BrowserSrc, createSrcHandler(conf.BrowserSrc, conf.StaticPath))
-	http.HandleFunc("/", mh.Home)
-	http.HandleFunc("/fullcard/", mh.Card)
+
+	http.Handle("/", masterhandler.RecoverMiddleware(http.HandlerFunc(mh.Home)))
+	http.Handle("/fullcard/", masterhandler.RecoverMiddleware(http.HandlerFunc(mh.Card)))
 
 	return fmt.Sprintf("%s:%d", conf.IP, conf.Port)
 }

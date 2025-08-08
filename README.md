@@ -76,7 +76,8 @@ groupie-tracker/
 │   ├── masterhandler/           # HTTP handling & rendering
 │   │   ├── home.go               # Homepage rendering
 │   │   ├── card.go               # Detailed band cards
-│   │   └── masterhandler.go      # Core handler & data logic
+│   │   ├── masterhandler.go      # Core handler & data logic
+│   │   └── middleware.go         # RecoverMiddleware for HTTP 500 on panic
 │   ├── refresher/               # Periodic updates
 │   │   ├── refresher.go          # Refresher logic
 │   │   ├── taskBase.go           # API data fetching
@@ -97,6 +98,19 @@ groupie-tracker/
 - **Relations API**: [https://groupietrackers.herokuapp.com/api/relation](https://groupietrackers.herokuapp.com/api/relation)
 
 ---
+## Error Handling
+The application uses a **two-level error handling strategy**:
+1. **Startup phase (``main.go``, config loading, initial setup)**
+* Any fatal error stops the application (```utils.CheckErr```).
+* Example: missing ```config.json```, invalid port, or template path.
+2. **HTTP request handling (```masterhandler```)**
+* All handlers return errors through a centralized ```h.error(w, status, message)``` method.
+* If a template or data is missing, the server returns the proper HTTP status (e.g., 404, 500).
+3. **Global panic recovery**
+* Implemented via RecoverMiddleware.
+* Catches any panic during request processing.
+* Logs the error and stack trace.
+* Returns HTTP 500 *Internal Server Error* without stopping the server.
 
 ## Notes
 
