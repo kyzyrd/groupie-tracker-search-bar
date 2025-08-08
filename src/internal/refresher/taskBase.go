@@ -48,11 +48,11 @@ func loadData(artistsAPI, relationAPI string) ([]utils.Artist, []utils.Relation,
 	var artists []utils.Artist
 	var relations []utils.Relation
 
-	err := getAPI("https://groupietrackers.herokuapp.com/api/artists", &artists)
+	err := getAPI(artistsAPI, &artists)
 	if err != nil {
 		return nil, nil, err
 	}
-	err = getAPI("https://groupietrackers.herokuapp.com/api/relation", &relations)
+	err = getAPI(relationAPI, &relations)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -80,7 +80,7 @@ func fillBase(base *utils.Base, artists []utils.Artist, relations []utils.Relati
 			}
 		}
 
-		(*base)[newBand.ID] = newBand
+		(*base)[newBand.Name] = newBand
 	}
 }
 

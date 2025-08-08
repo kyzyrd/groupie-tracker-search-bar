@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Информация о группе</title>
+	<title>{{ .Name }}</title>
 	<style>
 		body {
 			font-family: sans-serif;
@@ -41,10 +41,10 @@
 		}
 		.group-name {
 			font-size: 18px;
-			color: #aaa;
+			color: #f9f9f9;
 			font-weight: bold;
 			text-align: center;
-			text-shadow: 1px 1px 4px #111;
+			text-shadow: 2px 2px 4px #111;
 		}
 		.group-details {
 			display: flex;
@@ -102,7 +102,7 @@
 <div class="group-container">
 	<div class="left-panel">
 		<div class="group-image">
-			<img src="https://groupietrackers.herokuapp.com/api/images/scorpions.jpeg" alt="Изображение группы">
+			<img src="{{ .Image }}" alt="{{ .Name }}">
 			<p class="group-name">{{ .Name }}</p>
 		</div>
 		<div class="group-details">

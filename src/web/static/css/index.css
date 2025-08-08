@@ -1,11 +1,25 @@
-/* Общие стили страницы */
+::-webkit-scrollbar {
+  display: none;
+}
+
+::-webkit-scrollbar-track {
+  display: none;
+}
+
+::-webkit-scrollbar-thumb {
+  display: none;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  display: none;
+}
+
 body {
     margin: 0;
     font-family: Arial, sans-serif;
     background-color: #222326;
 }
 
-/* Стили для хедера */
 header {
     top: 0;
     left: 0;
@@ -48,22 +62,6 @@ main {
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-}
-
-::-webkit-scrollbar {
-  display: none;
-}
-
-::-webkit-scrollbar-track {
-  display: none;
-}
-
-::-webkit-scrollbar-thumb {
-  display: none;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  display: none;
 }
 
 

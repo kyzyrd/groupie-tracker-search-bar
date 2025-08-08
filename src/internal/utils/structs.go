@@ -10,12 +10,10 @@ type SrvConfig struct {
 	PatternBandInfo string `json:"patternBandInfo"`
 }
 
-type BandID = int
-
-type Base = map[BandID]Band
+type Base = map[string]Band
 
 type Band struct {
-	ID             BandID              `json:"id"`
+	ID             int                 `json:"id"`
 	Image          string              `json:"image"`
 	Name           string              `json:"name"`
 	Members        []string            `json:"members"`
@@ -29,7 +27,7 @@ type Band struct {
 // --------------------------------------------------------------------------------------|
 
 type Artist struct {
-	ID           BandID   `json:"id"`
+	ID           int      `json:"id"`
 	Image        string   `json:"image"`
 	Name         string   `json:"name"`
 	Members      []string `json:"members"`
@@ -44,19 +42,19 @@ type Artist struct {
 
 // TODO nahui
 type Location struct {
-	ID        BandID   `json:"id"`
+	ID        int      `json:"id"`
 	Locations []string `json:"locations"`
 	Dates     string   `json:"dates"`
 }
 
 // TODO nahui
 type Dates struct {
-	ID    BandID   `json:"id"`
+	ID    int      `json:"id"`
 	Dates []string `json:"dates"`
 }
 
 type Relation struct {
-	ID             BandID              `json:"id"`
+	ID             int                 `json:"id"`
 	DatesLocations map[string][]string `json:"datesLocations"`
 }
 
