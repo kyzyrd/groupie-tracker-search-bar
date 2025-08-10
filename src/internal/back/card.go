@@ -40,19 +40,27 @@ func (h *_Back) Card(w http.ResponseWriter, r *http.Request) {
 // ---------------------------------------------------------------------------------------|
 
 func (h *_Back) createCard(band utils.Band) (string, error) {
-	var members, datesLocations, dates string
+	var members, locations, dates, datesLocations, tmpDates string
 
 	for _, member := range band.Members {
 		members += "<li>" + member + "</li>"
 	}
 
+	for _, location := range band.Locations {
+		locations += "<li>" + location + "</li>"
+	}
+
+	for _, date := range band.ConcertDates {
+		dates += "<li>" + date + "</li>"
+	}
+
 	for location, datesList := range band.DatesLocations {
-		dates = ""
+		tmpDates = ""
 		for _, date := range datesList {
-			dates += "<p>" + date + "</p>"
+			tmpDates += "<p>" + date + "</p>"
 		}
 		datesLocations += "<div class=\"concert-card\">"
-		datesLocations += "<h4>" + location + "</h4>" + dates
+		datesLocations += "<h4>" + location + "</h4>" + tmpDates
 		datesLocations += "</div>"
 	}
 
@@ -66,6 +74,8 @@ func (h *_Back) createCard(band utils.Band) (string, error) {
 	html = strings.ReplaceAll(html, "{{ .Members }}", members)
 	html = strings.ReplaceAll(html, "{{ .CreationDate }}", fmt.Sprint(band.CreationDate))
 	html = strings.ReplaceAll(html, "{{ .FirstAlbum }}", band.FirstAlbum)
+	html = strings.ReplaceAll(html, "{{ .Locations }}", locations)
+	html = strings.ReplaceAll(html, "{{ .Dates }}", dates)
 	html = strings.ReplaceAll(html, "{{ .DatesLocations }}", datesLocations)
 
 	return html, nil
