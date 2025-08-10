@@ -20,8 +20,8 @@ type Band struct {
 	Members        []string            `json:"members"`
 	CreationDate   int                 `json:"creationDate"`
 	FirstAlbum     string              `json:"firstAlbum"`
-	Locations      []string            `json:"locations"`    // TODO для реализации опциональной фильтрации
-	ConcertDates   []string            `json:"concertDates"` // TODO для реализации опциональной фильтрации
+	Locations      []string            `json:"locations"`
+	ConcertDates   []string            `json:"concertDates"`
 	DatesLocations map[string][]string `json:"datesLocations"`
 }
 
@@ -41,14 +41,12 @@ type Artist struct {
 
 // --------------------------------------------------------------------------------------|
 
-// TODO для реализации опциональной фильтрации
 type Location struct {
 	ID        int      `json:"id"`
 	Locations []string `json:"locations"`
 	Dates     string   `json:"dates"`
 }
 
-// TODO для реализации опциональной фильтрации
 type Dates struct {
 	ID    int      `json:"id"`
 	Dates []string `json:"dates"`

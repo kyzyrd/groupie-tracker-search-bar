@@ -7,12 +7,21 @@ import (
 	"groupie-tracker/internal/utils"
 )
 
+type rawDataAPI struct {
+	_artists   []utils.Artist
+	_locations []utils.Location
+	_dates     []utils.Dates
+	_relations struct {
+		Index []utils.Relation `json:"index"`
+	}
+}
+
 // ---------------------------------------------------------------------------------------|
 
-func taskBase(base *utils.Base, artistsAPI, relationAPI string, taskCtrl *_taskCtrl) {
+func taskBase(base *utils.Base, APIs reqAPIs, taskCtrl *_taskCtrl) {
 	for {
 		<-taskCtrl._needUpdate
-		freshBase, err := updateBase(artistsAPI, relationAPI)
+		freshBase, err := updateBase(APIs)
 
 		taskCtrl._mDataUpdate.Lock()
 		if err == nil {
@@ -29,44 +38,48 @@ func taskBase(base *utils.Base, artistsAPI, relationAPI string, taskCtrl *_taskC
 
 // ---------------------------------------------------------------------------------------|
 
-func updateBase(artistsAPI, relationAPI string) (utils.Base, error) {
-	artists, relations, err := loadData(artistsAPI, relationAPI)
+func updateBase(APIs reqAPIs) (utils.Base, error) {
+	rawData, err := loadData(APIs)
 	if err != nil {
 		return nil, err
 	}
 
 	freshBase := make(utils.Base)
-	fillBase(&freshBase, artists, relations)
+	fillBase(&freshBase, rawData)
 
 	return freshBase, nil
 }
 
 // ---------------------------------------------------------------------------------------|
 
-func loadData(artistsAPI, relationAPI string) ([]utils.Artist, []utils.Relation, error) {
-	var artists []utils.Artist
-	var relations struct {
-		Index []utils.Relation `json:"index"`
+func loadData(APIs reqAPIs) (rawDataAPI, error) {
+	rawData := rawDataAPI{}
+	err := getAPI(APIs._artistsAPI, &rawData._artists)
+	if err != nil {
+		return rawDataAPI{}, err
+	}
+	err = getAPI(APIs._locationsAPI, &rawData._locations)
+	if err != nil {
+		return rawDataAPI{}, err
+	}
+	err = getAPI(APIs._datesAPI, &rawData._dates)
+	if err != nil {
+		return rawDataAPI{}, err
+	}
+	err = getAPI(APIs._relationsAPI, &rawData._relations)
+	if err != nil {
+		return rawDataAPI{}, err
 	}
 
-	err := getAPI(artistsAPI, &artists)
-	if err != nil {
-		return nil, nil, err
-	}
-	err = getAPI(relationAPI, &relations)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	return artists, relations.Index, nil
+	return rawData, nil
 }
 
 // ---------------------------------------------------------------------------------------|
 
-func fillBase(base *utils.Base, artists []utils.Artist, relations []utils.Relation) {
+func fillBase(base *utils.Base, rawData rawDataAPI) {
 	var newBand utils.Band
 
-	for _, artist := range artists {
+	for _, artist := range rawData._artists {
 		newBand.ID = artist.ID
 		newBand.Image = artist.Image
 		newBand.Name = artist.Name
@@ -74,7 +87,23 @@ func fillBase(base *utils.Base, artists []utils.Artist, relations []utils.Relati
 		newBand.CreationDate = artist.CreationDate
 		newBand.FirstAlbum = artist.FirstAlbum
 
-		for _, relation := range relations {
+		for _, location := range rawData._locations {
+			if location.ID == newBand.ID {
+				newBand.Locations = location.Locations
+				break
+			}
+
+		}
+
+		for _, date := range rawData._dates {
+			if date.ID == newBand.ID {
+				newBand.ConcertDates = date.Dates
+				break
+			}
+
+		}
+
+		for _, relation := range rawData._relations.Index {
 			if relation.ID == newBand.ID {
 				newBand.DatesLocations = relation.DatesLocations
 				break

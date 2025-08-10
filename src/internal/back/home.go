@@ -1,4 +1,4 @@
-package masterhandler
+package back
 
 import (
 	"fmt"
@@ -8,7 +8,7 @@ import (
 
 // ---------------------------------------------------------------------------------------|
 
-func (h *_MasterHandler) Home(w http.ResponseWriter, r *http.Request) {
+func (h *_Back) Home(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
 		h.error(w, http.StatusNotFound, "Page not found")
 		return
@@ -44,7 +44,7 @@ func (h *_MasterHandler) Home(w http.ResponseWriter, r *http.Request) {
 
 // ---------------------------------------------------------------------------------------|
 
-func (h *_MasterHandler) createPreviewCard(img, name string) (string, error) {
+func (h *_Back) createPreviewCard(img, name string) (string, error) {
 	html, err := h.getTemplate("previewcard.html")
 	if err != nil {
 		return "", err

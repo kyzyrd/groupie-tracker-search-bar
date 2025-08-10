@@ -1,4 +1,4 @@
-package masterhandler
+package back
 
 import (
 	"fmt"
@@ -13,8 +13,8 @@ import (
 // --------------------------------------------------------------------------------------|
 
 type (
-	MasterHandler  = *_MasterHandler
-	_MasterHandler struct {
+	Back  = *_Back
+	_Back struct {
 		_templates         map[string]string
 		_base              utils.Base
 		_refresher         *refresher.Refresher
@@ -24,12 +24,12 @@ type (
 
 // --------------------------------------------------------------------------------------|
 
-func CreateNewMasterHandler(tmplPath string, updTimeout int64) (MasterHandler, error) {
+func CreateNewBack(tmplPath string, updTimeout int64) (Back, error) {
 	if !strings.HasSuffix(tmplPath, "/") {
 		tmplPath += "/"
 	}
 
-	newMH := &_MasterHandler{
+	newMH := &_Back{
 		_templates: make(map[string]string),
 		_mTemplate: &refresher.Mutex{},
 		_mBase:     &refresher.Mutex{},
@@ -40,6 +40,8 @@ func CreateNewMasterHandler(tmplPath string, updTimeout int64) (MasterHandler, e
 		Base:          &newMH._base,
 		TemplatePath:  tmplPath,
 		ArtistsAPI:    "https://groupietrackers.herokuapp.com/api/artists",
+		LocationsAPI:  "https://groupietrackers.herokuapp.com/api/locations",
+		DatesAPI:      "https://groupietrackers.herokuapp.com/api/dates",
 		RelationAPI:   "https://groupietrackers.herokuapp.com/api/relation",
 		MTemplate:     newMH._mTemplate,
 		MBase:         newMH._mBase,
@@ -51,7 +53,7 @@ func CreateNewMasterHandler(tmplPath string, updTimeout int64) (MasterHandler, e
 
 // --------------------------------------------------------------------------------------|
 
-func (h *_MasterHandler) getTemplate(templateName string) (string, error) {
+func (h *_Back) getTemplate(templateName string) (string, error) {
 	if err := h._refresher.UpdateTemplates(); err != nil {
 		return "", fmt.Errorf("template update failed: %w", err)
 	}
@@ -68,7 +70,7 @@ func (h *_MasterHandler) getTemplate(templateName string) (string, error) {
 
 // --------------------------------------------------------------------------------------|
 
-func (h *_MasterHandler) getBand(bandName string) (utils.Band, error) {
+func (h *_Back) getBand(bandName string) (utils.Band, error) {
 	if err := h._refresher.UpdateBase(); err != nil {
 		return utils.Band{}, fmt.Errorf("base update failed: %w", err)
 	}
@@ -85,7 +87,7 @@ func (h *_MasterHandler) getBand(bandName string) (utils.Band, error) {
 
 // --------------------------------------------------------------------------------------|
 
-func (h *_MasterHandler) error(w http.ResponseWriter, errStatus int, desc string) {
+func (h *_Back) error(w http.ResponseWriter, errStatus int, desc string) {
 	w.WriteHeader(errStatus)
 	errStr := strconv.Itoa(errStatus)
 

@@ -1,4 +1,4 @@
-package masterhandler
+package back
 
 import (
 	"fmt"
@@ -10,7 +10,7 @@ import (
 
 // ---------------------------------------------------------------------------------------|
 
-func (h *_MasterHandler) Card(w http.ResponseWriter, r *http.Request) {
+func (h *_Back) Card(w http.ResponseWriter, r *http.Request) {
 	if r.URL.RawQuery == "" {
 		h.error(w, http.StatusNotFound, "Unknown group")
 		return
@@ -39,7 +39,7 @@ func (h *_MasterHandler) Card(w http.ResponseWriter, r *http.Request) {
 
 // ---------------------------------------------------------------------------------------|
 
-func (h *_MasterHandler) createCard(band utils.Band) (string, error) {
+func (h *_Back) createCard(band utils.Band) (string, error) {
 	var members, datesLocations, dates string
 
 	for _, member := range band.Members {

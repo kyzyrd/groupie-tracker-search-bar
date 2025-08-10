@@ -26,11 +26,15 @@ type _taskCtrl struct {
 }
 
 type RefresherArgs struct {
-	Templates                             *map[string]string
-	Base                                  *utils.Base
-	UpdateTimeout                         int64
-	TemplatePath, ArtistsAPI, RelationAPI string
-	MTemplate, MBase                      *Mutex
+	Templates        *map[string]string
+	Base             *utils.Base
+	UpdateTimeout    int64
+	TemplatePath     string
+	ArtistsAPI       string
+	LocationsAPI     string
+	DatesAPI         string
+	RelationAPI      string
+	MTemplate, MBase *Mutex
 }
 
 type Refresher struct {
@@ -39,6 +43,13 @@ type Refresher struct {
 	_updateTimeout        int64
 	_lastCallTemplateTime int64
 	_lastCallBaseTime     int64
+}
+
+type reqAPIs struct {
+	_artistsAPI   string
+	_locationsAPI string
+	_datesAPI     string
+	_relationsAPI string
 }
 
 // ---------------------------------------------------------------------------------------|
@@ -70,7 +81,13 @@ func CreateNewRefresher(args RefresherArgs) *Refresher {
 	newRefresher._ctrlBase._needUpdate <- _RUN_TASK
 
 	go taskTemplates(args.Templates, args.TemplatePath, &newRefresher._ctrlTemplates)
-	go taskBase(args.Base, args.ArtistsAPI, args.RelationAPI, &newRefresher._ctrlBase)
+	apis := reqAPIs{
+		_artistsAPI:   args.ArtistsAPI,
+		_locationsAPI: args.LocationsAPI,
+		_datesAPI:     args.DatesAPI,
+		_relationsAPI: args.RelationAPI,
+	}
+	go taskBase(args.Base, apis, &newRefresher._ctrlBase)
 
 	return &newRefresher
 }
