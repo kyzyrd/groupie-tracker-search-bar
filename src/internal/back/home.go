@@ -15,7 +15,7 @@ func (h *_Back) Home(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h._refresher.UpdateBase(); err != nil {
-		h.error(w, http.StatusInternalServerError, "Failed to update band list")
+		h.error(w, http.StatusInternalServerError, "Failed to update band list CHECK")
 		return
 	}
 

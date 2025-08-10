@@ -2,6 +2,7 @@ package refresher
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 
 	"groupie-tracker/internal/utils"
@@ -9,8 +10,12 @@ import (
 
 type rawDataAPI struct {
 	_artists   []utils.Artist
-	_locations []utils.Location
-	_dates     []utils.Dates
+	_locations struct {
+		Index []utils.Location `json:"index"`
+	}
+	_dates struct {
+		Index []utils.Dates `json:"index"`
+	}
 	_relations struct {
 		Index []utils.Relation `json:"index"`
 	}
@@ -56,18 +61,24 @@ func loadData(APIs reqAPIs) (rawDataAPI, error) {
 	rawData := rawDataAPI{}
 	err := getAPI(APIs._artistsAPI, &rawData._artists)
 	if err != nil {
+		fmt.Println("_artists")
 		return rawDataAPI{}, err
 	}
 	err = getAPI(APIs._locationsAPI, &rawData._locations)
 	if err != nil {
+		fmt.Println("_locations")
+
 		return rawDataAPI{}, err
 	}
 	err = getAPI(APIs._datesAPI, &rawData._dates)
 	if err != nil {
+		fmt.Println("_dates")
+
 		return rawDataAPI{}, err
 	}
 	err = getAPI(APIs._relationsAPI, &rawData._relations)
 	if err != nil {
+		fmt.Println("relations")
 		return rawDataAPI{}, err
 	}
 
@@ -87,7 +98,7 @@ func fillBase(base *utils.Base, rawData rawDataAPI) {
 		newBand.CreationDate = artist.CreationDate
 		newBand.FirstAlbum = artist.FirstAlbum
 
-		for _, location := range rawData._locations {
+		for _, location := range rawData._locations.Index {
 			if location.ID == newBand.ID {
 				newBand.Locations = location.Locations
 				break
@@ -95,7 +106,7 @@ func fillBase(base *utils.Base, rawData rawDataAPI) {
 
 		}
 
-		for _, date := range rawData._dates {
+		for _, date := range rawData._dates.Index {
 			if date.ID == newBand.ID {
 				newBand.ConcertDates = date.Dates
 				break
