@@ -104,11 +104,18 @@ h2 {
 	color: #666;
 }
 
+/* Новый блок для расположения в два столбца */
+.dates-locations-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 20px;
+	margin-top: 20px;
+}
+
 .only-dates, .only-locations {
 	background-color: #3a3b3f;
 	padding: 15px;
 	border-radius: 8px;
-	margin-top: 20px;
 }
 
 .only-dates ul, .only-locations ul {
