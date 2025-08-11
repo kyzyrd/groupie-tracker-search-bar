@@ -74,7 +74,10 @@ go run cmd/main.go config/config.json
 
 ```
 groupie-tracker/
-├── main.go                      # Entry point
+├── cmd/
+|   ├── main.go                   # Entry point
+├── configs/
+|   ├── config.json               # Configuration
 ├── internal/
 │   ├── back/                     # HTTP handling & rendering
 │   │   ├── home.go               # Homepage rendering
