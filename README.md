@@ -11,6 +11,8 @@ A Go web application that displays band information, with preview and detailed v
   - Members
   - Creation date
   - First album
+  - Locations
+  - Dates
   - Concert dates and locations
 * Automatic refresh for templates and data (configurable interval)
 * Static assets served from a specified directory
@@ -39,6 +41,7 @@ Ensure `config.json` is present in the root folder.
 ## Usage
 
 ```bash
+cd src
 go run cmd/main.go config/config.json
 ```
 
@@ -73,16 +76,15 @@ go run cmd/main.go config/config.json
 groupie-tracker/
 ├── main.go                      # Entry point
 ├── internal/
-│   ├── masterhandler/           # HTTP handling & rendering
+│   ├── back/                     # HTTP handling & rendering
 │   │   ├── home.go               # Homepage rendering
 │   │   ├── card.go               # Detailed band cards
-│   │   ├── masterhandler.go      # Core handler & data logic
-│   │   └── middleware.go         # RecoverMiddleware for HTTP 500 on panic
-│   ├── refresher/               # Periodic updates
+│   │   └── back.go               # Core handler & data logic
+│   ├── refresher/                # Periodic updates
 │   │   ├── refresher.go          # Refresher logic
 │   │   ├── taskBase.go           # API data fetching
 │   │   └── taskTemplates.go      # Template loading
-│   └── utils/                   # Helpers & data models
+│   └── utils/                    # Helpers & data models
 │       ├── funcs.go              # API calls, error handling
 │       └── structs.go            # Config, band, API response models
 └── web/
@@ -94,8 +96,10 @@ groupie-tracker/
 
 ## API Integration
 
-- **Artists API**: [https://groupietrackers.herokuapp.com/api/artists](https://groupietrackers.herokuapp.com/api/artists)  
-- **Relations API**: [https://groupietrackers.herokuapp.com/api/relation](https://groupietrackers.herokuapp.com/api/relation)
+- **Artists API**:    [https://groupietrackers.herokuapp.com/api/artists](https://groupietrackers.herokuapp.com/api/artists)  
+- **Locations API**:  [https://groupietrackers.herokuapp.com/api/locations](https://groupietrackers.herokuapp.com/api/locations)  
+- **Dates API**:      [https://groupietrackers.herokuapp.com/api/dates](https://groupietrackers.herokuapp.com/api/dates)  
+- **Relations API**:  [https://groupietrackers.herokuapp.com/api/relation](https://groupietrackers.herokuapp.com/api/relation)
 
 ---
 ## Error Handling
@@ -103,14 +107,12 @@ The application uses a **two-level error handling strategy**:
 1. **Startup phase (``main.go``, config loading, initial setup)**
 * Any fatal error stops the application (```utils.CheckErr```).
 * Example: missing ```config.json```, invalid port, or template path.
-2. **HTTP request handling (```masterhandler```)**
+2. **HTTP request handling (```back```)**
 * All handlers return errors through a centralized ```h.error(w, status, message)``` method.
 * If a template or data is missing, the server returns the proper HTTP status (e.g., 404, 500).
 3. **Global panic recovery**
-* Implemented via RecoverMiddleware.
 * Catches any panic during request processing.
 * Logs the error and stack trace.
-* Returns HTTP 500 *Internal Server Error* without stopping the server.
 
 ## Notes
 
