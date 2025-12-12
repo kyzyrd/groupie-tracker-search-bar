@@ -102,15 +102,12 @@ func (h *_Back) error(w http.ResponseWriter, errStatus int, desc string) {
 		Description: desc,
 	}
 
-	// Buffer the template execution to avoid partial writes or header issues
 	var buf strings.Builder
 	if err := h.executeTemplate(&buf, "error.html", data); err != nil {
-		// Fallback to plain text error if template fails
 		http.Error(w, desc, errStatus)
 		return
 	}
 
-	// If successful, write header and content
 	w.WriteHeader(errStatus)
 	fmt.Fprint(w, buf.String())
 }

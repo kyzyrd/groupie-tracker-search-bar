@@ -12,7 +12,6 @@ import (
 
 //--------------------------------------------------------------------------------------|
 
-// generateRapidAPIStaticMapURL creates a Google Static Maps URL using Rapid API
 func generateRapidAPIStaticMapURL(coords map[string]struct {
 	Lat float64 `json:"lat"`
 	Lon float64 `json:"lon"`
@@ -21,7 +20,6 @@ func generateRapidAPIStaticMapURL(coords map[string]struct {
 		return ""
 	}
 
-	// Build markers parameter - all locations with red markers
 	markers := []string{}
 	for _, coord := range coords {
 		marker := fmt.Sprintf("%.4f,%.4f", coord.Lat, coord.Lon)
@@ -32,21 +30,19 @@ func generateRapidAPIStaticMapURL(coords map[string]struct {
 		return ""
 	}
 
-	// RapidAPI Google Maps Static endpoint
 	baseURL := "https://google-map-place-api.p.rapidapi.com/maps/api/staticmap"
 	params := url.Values{}
 
-	// Set map size and quality
 	params.Set("size", "800x400")
-	params.Set("scale", "2") // Retina display support
+	params.Set("scale", "2")
 
-	// Format: markers=color:red|lat1,lon1|lat2,lon2|...
 	params.Set("markers", "color:red|"+strings.Join(markers, "|"))
 
 	return baseURL + "?" + params.Encode()
 }
 
-// fetchMapImageFromRapidAPI fetches the static map image from RapidAPI
+//--------------------------------------------------------------------------------------|
+
 func (h *_Back) fetchMapImageFromRapidAPI(coords map[string]struct {
 	Lat float64 `json:"lat"`
 	Lon float64 `json:"lon"`
@@ -55,7 +51,6 @@ func (h *_Back) fetchMapImageFromRapidAPI(coords map[string]struct {
 		return nil, fmt.Errorf("invalid parameters")
 	}
 
-	// Build markers for the map
 	markers := []string{}
 	for _, coord := range coords {
 		marker := fmt.Sprintf("%.4f,%.4f", coord.Lat, coord.Lon)
@@ -66,7 +61,6 @@ func (h *_Back) fetchMapImageFromRapidAPI(coords map[string]struct {
 		return nil, fmt.Errorf("no valid markers")
 	}
 
-	// Construct the RapidAPI URL
 	baseURL := "https://google-map-place-api.p.rapidapi.com/maps/api/staticmap"
 	params := url.Values{}
 	params.Set("size", "800x400")
@@ -75,29 +69,23 @@ func (h *_Back) fetchMapImageFromRapidAPI(coords map[string]struct {
 
 	fullURL := baseURL + "?" + params.Encode()
 
-	// Create HTTP request
 	req, err := http.NewRequest("GET", fullURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
-	// Add RapidAPI headers
 	req.Header.Add("x-rapidapi-key", rapidApiKey)
 	req.Header.Add("x-rapidapi-host", rapidApiHost)
 
-	// Execute request
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("request failed: %w", err)
 	}
 	defer res.Body.Close()
 
-	// Check response status
 	if res.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("API returned status %d", res.StatusCode)
 	}
-
-	// Read response body (image data)
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read response: %w", err)
@@ -106,7 +94,8 @@ func (h *_Back) fetchMapImageFromRapidAPI(coords map[string]struct {
 	return body, nil
 }
 
-// generateGoogleMapsSearchURL creates a URL to open Google Maps with concert locations
+//--------------------------------------------------------------------------------------|
+
 func generateGoogleMapsSearchURL(coords map[string]struct {
 	Lat float64 `json:"lat"`
 	Lon float64 `json:"lon"`
@@ -115,7 +104,6 @@ func generateGoogleMapsSearchURL(coords map[string]struct {
 		return ""
 	}
 
-	// For multiple locations, use the first one as the search query
 	for _, coord := range coords {
 		return fmt.Sprintf("https://www.google.com/maps/search/?api=1&query=%.4f,%.4f", coord.Lat, coord.Lon)
 	}
@@ -143,10 +131,8 @@ func (h *_Back) Card(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Generate map URL using RapidAPI
 	staticMapURL := generateRapidAPIStaticMapURL(band.Coordinates, h._rapidApiKey)
 
-	// Create template data with band info, API key, and map URLs
 	templateData := struct {
 		utils.Band
 		RapidApiKey   string
