@@ -11,7 +11,7 @@ body {
 
 .group-container {
 	display: grid;
-	grid-template-columns: 1fr 2fr; 
+	grid-template-columns: 1fr 2fr;
 	gap: 30px;
 	background-color: #2f3034;
 	padding: 20px;
@@ -36,11 +36,12 @@ body {
 }
 
 .group-name {
-	font-size: 18px;
+	font-size: 20px;
 	color: #f9f9f9;
 	font-weight: bold;
 	text-align: center;
 	text-shadow: 2px 2px 4px #111;
+	margin: 10px 0;
 }
 
 .group-details {
@@ -57,9 +58,10 @@ body {
 	border-radius: 4px;
 }
 
-.info-item h3, 
+.info-item h2,
 .info-item p {
 	margin: 0;
+	font-size: 16px;
 }
 
 .info-item ul {
@@ -93,9 +95,10 @@ h2 {
 	box-shadow: 2px 2px 4px #111;
 }
 
-.concert-card h4 {
+.concert-card h3 {
 	margin: 0 0 5px 0;
 	color: #333;
+	font-size: 16px;
 }
 
 .concert-card p {
@@ -112,20 +115,97 @@ h2 {
 	margin-top: 20px;
 }
 
-.only-dates, .only-locations {
+.only-dates,
+.only-locations {
 	background-color: #3a3b3f;
 	padding: 15px;
 	border-radius: 8px;
 }
 
-.only-dates ul, .only-locations ul {
+.only-dates ul,
+.only-locations ul {
 	list-style-type: none;
 	margin: 0;
 	padding: 0;
 	color: #f9f9f9;
 }
 
-.only-dates li, .only-locations li {
+.only-dates li,
+.only-locations li {
 	padding: 4px 0;
 	border-bottom: 1px solid #555;
+}
+
+/* Google Static Maps container */
+.map-link {
+	display: block;
+	position: relative;
+	width: 100%;
+	border-radius: 8px;
+	overflow: hidden;
+	box-shadow: 2px 2px 6px #111;
+	margin-bottom: 30px;
+	text-decoration: none;
+	cursor: pointer;
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.map-link:hover {
+	transform: translateY(-2px);
+	box-shadow: 4px 4px 12px #000;
+}
+
+.static-map {
+	width: 100%;
+	height: auto;
+	display: block;
+	transition: opacity 0.2s ease;
+}
+
+.map-link:hover .static-map {
+	opacity: 0.95;
+}
+
+.map-overlay {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
+	color: white;
+	padding: 16px 20px;
+	text-align: center;
+	font-size: 14px;
+	font-weight: 500;
+	opacity: 0;
+	transition: opacity 0.3s ease;
+	pointer-events: none;
+}
+
+.map-link:hover .map-overlay {
+	opacity: 1;
+}
+
+.map-link:focus {
+	outline: 2px solid #4285f4;
+	outline-offset: 2px;
+}
+
+/* Map notice/error states */
+.map-notice,
+.map-error {
+	padding: 2rem;
+	text-align: center;
+	border-radius: 8px;
+	background-color: #2f3034;
+	margin-bottom: 30px;
+}
+
+.map-notice {
+	color: #999;
+}
+
+.map-error {
+	color: #e74c3c;
+	background-color: #3a2626;
 }

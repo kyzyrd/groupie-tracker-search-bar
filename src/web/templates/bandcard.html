@@ -1,53 +1,100 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
+
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>{{ .Name }}</title>
-	<link rel="stylesheet" href="/src/css/bandcard.css">
+	<meta name="description"
+		content="Concert information for {{ .Name }} - View upcoming concert dates, locations, and band member details.">
+
+	<!-- Open Graph / Social Media Meta Tags -->
+	<meta property="og:title" content="{{ .Name }} - Concert Information">
+	<meta property="og:description"
+		content="View concert dates and locations for {{ .Name }}. Formed in {{ .CreationDate }}.">
+	<meta property="og:image" content="{{ .Image }}">
+	<meta property="og:type" content="music.musician">
+
+	<!-- Title -->
+	<title>{{ .Name }} - Concert Information | Groupie Tracker</title>
+
+
+
+	<!-- Stylesheets -->
+	<link rel="stylesheet" href="/static/css/bandcard.css">
+
+
 </head>
+
 <body>
+	<main role="main" aria-label="Band information page for {{ .Name }}">
+		<div class="group-container">
+			<!-- Left Panel: Band Info -->
+			<aside class="left-panel" aria-label="Band details">
+				<div class="group-image">
+					<img src="{{ .Image }}" alt="Photo of {{ .Name }}" loading="lazy">
+					<h1 class="group-name">{{ .Name }}</h1>
+				</div>
 
-<div class="group-container">
-	<div class="left-panel">
-		<div class="group-image">
-			<img src="{{ .Image }}" alt="{{ .Name }}">
-			<p class="group-name">{{ .Name }}</p>
-		</div>
-		<div class="group-details">
-			<div class="info-item">
-				<h3>Members</h3>
-				<ul>{{ .Members }}</ul>
-			</div>
-			<div class="info-item">
-				<h3>Formed</h3>
-				<p>{{ .CreationDate }}</p>
-			</div>
-			<div class="info-item">
-				<h3>First album</h3>
-				<p>{{ .FirstAlbum }}</p>
-			</div>
-		</div>
-	</div>
+				<div class="group-details">
+					<section class="info-item" aria-labelledby="members-heading">
+						<h2 id="members-heading">Members</h2>
+						<ul aria-label="Band members list">
+							{{ range .Members }}
+							<li>{{ . }}</li>
+							{{ end }}
+						</ul>
+					</section>
 
-	<div class="right-panel">
-		<h2>Concerts by Location</h2>
-		<div class="concerts-grid">
-			{{ .DatesLocations }}
-		</div>
+					<section class="info-item" aria-labelledby="formed-heading">
+						<h2 id="formed-heading">Formed</h2>
+						<p>{{ .CreationDate }}</p>
+					</section>
 
-		<div class="dates-locations-grid">
-			<div class="only-locations">
-				<h2>Only Locations</h2>
-				<ul>{{ .Locations }}</ul>
-			</div>
-			<div class="only-dates">
-				<h2>Only Dates</h2>
-				<ul>{{ .Dates }}</ul>
+					<section class="info-item" aria-labelledby="album-heading">
+						<h2 id="album-heading">First Album</h2>
+						<p>{{ .FirstAlbum }}</p>
+					</section>
+				</div>
+			</aside>
+
+			<!-- Right Panel: Concert Information -->
+			<div class="right-panel" role="region" aria-label="Concert information">
+				<!-- Map Section -->
+				<section aria-labelledby="map-heading">
+					<h2 id="map-heading">Concert Map</h2>
+					{{ if .StaticMapURL }}
+					<a href="{{ .GoogleMapsURL }}" target="_blank" rel="noopener noreferrer" class="map-link"
+						aria-label="Open concert locations in Google Maps">
+						<img src="{{ .StaticMapURL }}" alt="Map showing concert locations for {{ .Name }}"
+							class="static-map" loading="lazy">
+						<div class="map-overlay">
+							<span>📍 Click to open in Google Maps →</span>
+						</div>
+					</a>
+					{{ else }}
+					<div class="map-notice">No location data available for this band.</div>
+					{{ end }}
+				</section>
+
+				<!-- Concerts by Location Section -->
+				<section aria-labelledby="concerts-heading">
+					<h2 id="concerts-heading">Concerts by Location</h2>
+					<div class="concerts-grid" role="list">
+						{{ range $loc, $dates := .DatesLocations }}
+						<article class="concert-card" data-location="{{ $loc }}" role="listitem">
+							<h3>{{ $loc }}</h3>
+							{{ range $dates }}
+							<p><time datetime="{{ . }}">{{ . }}</time></p>
+							{{ end }}
+						</article>
+						{{ end }}
+					</div>
+				</section>
 			</div>
 		</div>
-	</div>
-</div>
+	</main>
+
 
 </body>
+
 </html>

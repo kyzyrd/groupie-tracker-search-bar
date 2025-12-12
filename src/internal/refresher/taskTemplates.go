@@ -1,10 +1,13 @@
 package refresher
 
 import (
-	"os"
+	"groupie-tracker/internal/utils"
+	"html/template"
 )
 
-func taskTemplates(files *map[string]string, Path string, taskCtrl *_taskCtrl) {
+//--------------------------------------------------------------------------------------|
+
+func taskTemplates(tmplHolder **template.Template, Path string, taskCtrl *_taskCtrl) {
 	for {
 		<-taskCtrl._needUpdate
 
@@ -12,7 +15,7 @@ func taskTemplates(files *map[string]string, Path string, taskCtrl *_taskCtrl) {
 
 		taskCtrl._mDataUpdate.Lock()
 		if freshTemplates != nil {
-			*files = freshTemplates
+			*tmplHolder = freshTemplates
 		}
 		taskCtrl._mDataUpdate.Unlock()
 
@@ -23,26 +26,14 @@ func taskTemplates(files *map[string]string, Path string, taskCtrl *_taskCtrl) {
 	}
 }
 
-// ---------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
-func updateTemplates(templatesPath string) (map[string]string, error) {
-	freshTemplates := make(map[string]string)
-
-	templatesDir, err := os.ReadDir(templatesPath)
-	if err != nil {
-		return nil, err
+func updateTemplates(templatesPath string) (*template.Template, error) {
+	funcMap := template.FuncMap{
+		"Seq":            utils.Seq,
+		"FormatLocation": utils.FormatLocation,
+		"Json":           utils.Json,
 	}
-
-	for _, templ := range templatesDir {
-		if templ.IsDir() {
-			continue
-		}
-		data, err := os.ReadFile(templatesPath + templ.Name())
-		if err != nil {
-			return nil, err
-		}
-		freshTemplates[templ.Name()] = string(data)
-	}
-
-	return freshTemplates, nil
+	t := template.New("").Funcs(funcMap)
+	return t.ParseGlob(templatesPath + "*.html")
 }

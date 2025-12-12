@@ -25,24 +25,25 @@ func main() {
 	utils.CheckErr(err)
 }
 
-// ---------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 func initSrv(configPath string) string {
 	conf, err := loadConfig(configPath)
 	utils.CheckErr(err)
 
-	mh, err := back.CreateNewBack(conf.TemplatePath, conf.UpdateTimeout)
+	mh, err := back.CreateNewBack(conf.TemplatePath, conf.UpdateTimeout, conf.RapidApiKey)
 	utils.CheckErr(err)
 
 	http.Handle(conf.BrowserSrc, createSrcHandler(conf.BrowserSrc, conf.StaticPath))
 
 	http.Handle("/", http.HandlerFunc(mh.Home))
 	http.Handle("/fullcard/", http.HandlerFunc(mh.Card))
+	http.Handle("/api/search", http.HandlerFunc(mh.Search))
 
 	return fmt.Sprintf("%s:%d", conf.IP, conf.Port)
 }
 
-// ---------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 func loadConfig(filePath string) (*utils.SrvConfig, error) {
 	var conf utils.SrvConfig
@@ -59,7 +60,7 @@ func loadConfig(filePath string) (*utils.SrvConfig, error) {
 	return &conf, nil
 }
 
-// ---------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 func createSrcHandler(browserSrc, staticPath string) http.Handler {
 	srcHandler := http.FileServer(http.Dir(staticPath))

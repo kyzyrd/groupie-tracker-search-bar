@@ -1,11 +1,14 @@
 package refresher
 
 import (
+	"html/template"
 	"sync"
 	"time"
 
 	"groupie-tracker/internal/utils"
 )
+
+//--------------------------------------------------------------------------------------|
 
 const (
 	_STATUS_RUN = int(iota)
@@ -13,7 +16,7 @@ const (
 	_RUN_TASK = bool(true)
 )
 
-// ---------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 type Mutex = sync.Mutex
 
@@ -26,7 +29,7 @@ type _taskCtrl struct {
 }
 
 type RefresherArgs struct {
-	Templates        *map[string]string
+	Templates        **template.Template
 	Base             *utils.Base
 	UpdateTimeout    int64
 	TemplatePath     string
@@ -52,7 +55,7 @@ type reqAPIs struct {
 	_relationsAPI string
 }
 
-// ---------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 func CreateNewRefresher(args RefresherArgs) *Refresher {
 	curTime := time.Now().UnixMilli()
@@ -92,7 +95,7 @@ func CreateNewRefresher(args RefresherArgs) *Refresher {
 	return &newRefresher
 }
 
-// ---------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 func (r *Refresher) UpdateTemplates() (err error) {
 	if time.Now().UnixMilli() < r._lastCallTemplateTime+r._updateTimeout {
@@ -112,7 +115,7 @@ func (r *Refresher) UpdateTemplates() (err error) {
 	return
 }
 
-// ---------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 func (r *Refresher) UpdateBase() (err error) {
 	if time.Now().UnixMilli() < r._lastCallBaseTime+r._updateTimeout {

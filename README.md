@@ -16,6 +16,7 @@ A Go web application that displays band information, with preview and detailed v
   - Concert dates and locations
 * Automatic refresh for templates and data (configurable interval)
 * Static assets served from a specified directory
+* **Secure Templating**: Uses Go's `html/template` package to ensure safety against XSS attacks.
 
 ---
 
@@ -42,7 +43,7 @@ Ensure `config.json` is present in the root folder.
 
 ```bash
 cd src
-go run cmd/main.go config/config.json
+go run cmd/main.go configs/config.json
 ```
 
 - Homepage: `http://<ip>:<port>/` — band preview cards  

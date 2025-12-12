@@ -1,5 +1,7 @@
 package utils
 
+//--------------------------------------------------------------------------------------|
+
 type SrvConfig struct {
 	StaticPath      string `json:"staticPath"`
 	TemplatePath    string `json:"templatePath"`
@@ -9,7 +11,10 @@ type SrvConfig struct {
 	PatternHome     string `json:"patternHome"`
 	PatternBandInfo string `json:"patternBandInfo"`
 	UpdateTimeout   int64  `json:"updateTimeout"`
+	RapidApiKey     string `json:"rapidApiKey"`
 }
+
+//--------------------------------------------------------------------------------------|
 
 type Base = map[string]Band
 
@@ -23,9 +28,13 @@ type Band struct {
 	Locations      []string            `json:"locations"`
 	ConcertDates   []string            `json:"concertDates"`
 	DatesLocations map[string][]string `json:"datesLocations"`
+	Coordinates    map[string]struct {
+		Lat float64 `json:"lat"`
+		Lon float64 `json:"lon"`
+	} `json:"coordinates"`
 }
 
-// --------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 type Artist struct {
 	ID           int      `json:"id"`
@@ -38,8 +47,6 @@ type Artist struct {
 	ConcertDates string   `json:"concertDates"`
 	Relations    string   `json:"relations"`
 }
-
-// --------------------------------------------------------------------------------------|
 
 type Location struct {
 	ID        int      `json:"id"`
@@ -57,7 +64,7 @@ type Relation struct {
 	DatesLocations map[string][]string `json:"datesLocations"`
 }
 
-// --------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 type Data struct {
 	Index []Band `json:"index"`
@@ -73,4 +80,25 @@ type DatesData struct {
 
 type RelationsData struct {
 	Index []Relation `json:"index"`
+}
+
+//--------------------------------------------------------------------------------------|
+
+type FilterState struct {
+	CreationDateMin int
+	CreationDateMax int
+	FirstAlbumMin   int
+	FirstAlbumMax   int
+	Members         []int
+	Locations       []string
+}
+
+type PageData struct {
+	Bands           []Band
+	Locations       []string
+	MinCreationDate int
+	MaxCreationDate int
+	MinAlbumDate    int
+	MaxAlbumDate    int
+	Filters         FilterState
 }

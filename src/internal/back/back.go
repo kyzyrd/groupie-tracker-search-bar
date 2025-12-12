@@ -2,6 +2,8 @@ package back
 
 import (
 	"fmt"
+	"html/template"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -10,29 +12,31 @@ import (
 	"groupie-tracker/internal/utils"
 )
 
-// --------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 type (
 	Back  = *_Back
 	_Back struct {
-		_templates         map[string]string
+		_templates         *template.Template
 		_base              utils.Base
 		_refresher         *refresher.Refresher
 		_mTemplate, _mBase *refresher.Mutex
+		_rapidApiKey       string
 	}
 )
 
-// --------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
-func CreateNewBack(tmplPath string, updTimeout int64) (Back, error) {
+func CreateNewBack(tmplPath string, updTimeout int64, rapidApiKey string) (Back, error) {
 	if !strings.HasSuffix(tmplPath, "/") {
 		tmplPath += "/"
 	}
 
 	newMH := &_Back{
-		_templates: make(map[string]string),
-		_mTemplate: &refresher.Mutex{},
-		_mBase:     &refresher.Mutex{},
+		_templates:   nil,
+		_mTemplate:   &refresher.Mutex{},
+		_mBase:       &refresher.Mutex{},
+		_rapidApiKey: rapidApiKey,
 	}
 
 	newMH._refresher = refresher.CreateNewRefresher(refresher.RefresherArgs{
@@ -51,24 +55,24 @@ func CreateNewBack(tmplPath string, updTimeout int64) (Back, error) {
 	return newMH, nil
 }
 
-// --------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
-func (h *_Back) getTemplate(templateName string) (string, error) {
+func (h *_Back) executeTemplate(w io.Writer, templateName string, data interface{}) error {
 	if err := h._refresher.UpdateTemplates(); err != nil {
-		return "", fmt.Errorf("template update failed: %w", err)
+		return fmt.Errorf("template update failed: %w", err)
 	}
 
 	h._mTemplate.Lock()
 	defer h._mTemplate.Unlock()
 
-	html, ok := h._templates[templateName]
-	if !ok {
-		return "", fmt.Errorf("template %q not found", templateName)
+	if h._templates == nil {
+		return fmt.Errorf("templates not loaded")
 	}
-	return html, nil
+
+	return h._templates.ExecuteTemplate(w, templateName, data)
 }
 
-// --------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 func (h *_Back) getBand(bandName string) (utils.Band, error) {
 	if err := h._refresher.UpdateBase(); err != nil {
@@ -85,20 +89,28 @@ func (h *_Back) getBand(bandName string) (utils.Band, error) {
 	return band, nil
 }
 
-// --------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 func (h *_Back) error(w http.ResponseWriter, errStatus int, desc string) {
-	w.WriteHeader(errStatus)
 	errStr := strconv.Itoa(errStatus)
 
-	html, err := h.getTemplate("error.html")
-	if err != nil {
+	data := struct {
+		Error       string
+		Description string
+	}{
+		Error:       errStr,
+		Description: desc,
+	}
+
+	// Buffer the template execution to avoid partial writes or header issues
+	var buf strings.Builder
+	if err := h.executeTemplate(&buf, "error.html", data); err != nil {
+		// Fallback to plain text error if template fails
 		http.Error(w, desc, errStatus)
 		return
 	}
 
-	html = strings.ReplaceAll(html, "{{ .Error }}", errStr)
-	html = strings.ReplaceAll(html, "{{ .Description }}", desc)
-
-	fmt.Fprint(w, html)
+	// If successful, write header and content
+	w.WriteHeader(errStatus)
+	fmt.Fprint(w, buf.String())
 }

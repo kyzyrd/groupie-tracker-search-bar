@@ -8,6 +8,8 @@ import (
 	"groupie-tracker/internal/utils"
 )
 
+//--------------------------------------------------------------------------------------|
+
 type rawDataAPI struct {
 	_artists   []utils.Artist
 	_locations struct {
@@ -21,7 +23,7 @@ type rawDataAPI struct {
 	}
 }
 
-// ---------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 func taskBase(base *utils.Base, APIs reqAPIs, taskCtrl *_taskCtrl) {
 	for {
@@ -41,7 +43,7 @@ func taskBase(base *utils.Base, APIs reqAPIs, taskCtrl *_taskCtrl) {
 	}
 }
 
-// ---------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 func updateBase(APIs reqAPIs) (utils.Base, error) {
 	rawData, err := loadData(APIs)
@@ -55,7 +57,7 @@ func updateBase(APIs reqAPIs) (utils.Base, error) {
 	return freshBase, nil
 }
 
-// ---------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 func loadData(APIs reqAPIs) (rawDataAPI, error) {
 	rawData := rawDataAPI{}
@@ -85,7 +87,7 @@ func loadData(APIs reqAPIs) (rawDataAPI, error) {
 	return rawData, nil
 }
 
-// ---------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 func fillBase(base *utils.Base, rawData rawDataAPI) {
 	var newBand utils.Band
@@ -97,13 +99,16 @@ func fillBase(base *utils.Base, rawData rawDataAPI) {
 		newBand.Members = artist.Members
 		newBand.CreationDate = artist.CreationDate
 		newBand.FirstAlbum = artist.FirstAlbum
+		newBand.Coordinates = make(map[string]struct {
+			Lat float64 `json:"lat"`
+			Lon float64 `json:"lon"`
+		})
 
 		for _, location := range rawData._locations.Index {
 			if location.ID == newBand.ID {
 				newBand.Locations = location.Locations
 				break
 			}
-
 		}
 
 		for _, date := range rawData._dates.Index {
@@ -111,7 +116,6 @@ func fillBase(base *utils.Base, rawData rawDataAPI) {
 				newBand.ConcertDates = date.Dates
 				break
 			}
-
 		}
 
 		for _, relation := range rawData._relations.Index {
@@ -121,11 +125,23 @@ func fillBase(base *utils.Base, rawData rawDataAPI) {
 			}
 		}
 
+		for _, loc := range newBand.Locations {
+			lat, lon, err := utils.Geocode(loc)
+			if err == nil {
+				newBand.Coordinates[loc] = struct {
+					Lat float64 `json:"lat"`
+					Lon float64 `json:"lon"`
+				}{lat, lon}
+			} else {
+				fmt.Printf("Geocode error for %s: %v\n", loc, err)
+			}
+		}
+
 		(*base)[newBand.Name] = newBand
 	}
 }
 
-// ---------------------------------------------------------------------------------------|
+//--------------------------------------------------------------------------------------|
 
 func getAPI(url string, data any) error {
 	resp, err := http.Get(url)

@@ -1,24 +1,139 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Groupie Tracker</title>
-    <link rel="stylesheet" href="/src/css/index.css">
-    <link rel="stylesheet" href="/src/css/previewcard.css">
+    <link rel="stylesheet" href="/static/css/index.css">
+    <link rel="stylesheet" href="/static/css/previewcard.css">
 </head>
+
 <body>
 
     <header>
         <div class="logo">GROUPIE-TRACKER</div>
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search bands, members, locations..." autocomplete="off">
+            <div id="search-results" class="search-results"></div>
+        </div>
     </header>
 
     <main>
+        <aside class="filter-sidebar">
+            <form action="/" method="GET" class="filter-form">
+                <h3>Filters</h3>
+
+                <!-- Creation Date -->
+                <div class="filter-group">
+                    <label>Creation Date</label>
+                    <div class="range-inputs">
+                        <input type="number" name="creation_min" placeholder="Min" min="{{.MinCreationDate}}"
+                            max="{{.MaxCreationDate}}" value="{{.Filters.CreationDateMin}}">
+                        <span>-</span>
+                        <input type="number" name="creation_max" placeholder="Max" min="{{.MinCreationDate}}"
+                            max="{{.MaxCreationDate}}" value="{{.Filters.CreationDateMax}}">
+                    </div>
+                </div>
+
+                <!-- First Album Date -->
+                <div class="filter-group">
+                    <label>First Album Year</label>
+                    <div class="range-inputs">
+                        <input type="number" name="album_min" placeholder="Min" min="{{.MinAlbumDate}}"
+                            max="{{.MaxAlbumDate}}" value="{{.Filters.FirstAlbumMin}}">
+                        <span>-</span>
+                        <input type="number" name="album_max" placeholder="Max" min="{{.MinAlbumDate}}"
+                            max="{{.MaxAlbumDate}}" value="{{.Filters.FirstAlbumMax}}">
+                    </div>
+                </div>
+
+                <!-- Members -->
+                <div class="filter-group">
+                    <label>Members</label>
+                    <div class="checkbox-group">
+                        {{ range $i := Seq 1 8 }}
+                        <label>
+                            <input type="checkbox" name="members" value="{{$i}}"> {{$i}}
+                        </label>
+                        {{ end }}
+                    </div>
+                </div>
+
+                <!-- Locations -->
+                <div class="filter-group">
+                    <label>Locations</label>
+                    <select name="locations" class="locations-select" multiple>
+                        {{ range .Locations }}
+                        <option value="{{ . }}">{{ . | FormatLocation }}</option>
+                        {{ end }}
+                    </select>
+                    <small style="color: #888; display: block; margin-top: 5px;">Hold Ctrl to select multiple</small>
+                </div>
+
+                <button type="submit" class="apply-btn">Apply Filters</button>
+            </form>
+        </aside>
+
         <div class="content-box">
             <div class="card-grid">
-                {{ .PreviewCards }}
+                {{ range .Bands }}
+                {{ template "previewcard.html" . }}
+                {{ end }}
             </div>
         </div>
     </main>
+    <script>
+        const searchInput = document.getElementById('search-input');
+        const searchResults = document.getElementById('search-results');
+        let timeout = null;
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.trim();
+
+            // Clear previous timeout
+            if (timeout) clearTimeout(timeout);
+
+            if (query.length === 0) {
+                searchResults.style.display = 'none';
+                return;
+            }
+
+            // Debounce 300ms
+            timeout = setTimeout(() => {
+                fetch(`/api/search?q=${encodeURIComponent(query)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        searchResults.innerHTML = '';
+                        if (data && data.length > 0) {
+                            data.forEach(item => {
+                                const div = document.createElement('div');
+                                div.className = 'search-item';
+                                div.innerHTML = `
+                                    <span class="search-text">${item.text}</span>
+                                    <span class="search-type">${item.type}</span>
+                                `;
+                                div.onclick = () => {
+                                    window.location.href = `/fullcard/?bandName=${encodeURIComponent(item.bandName)}`;
+                                };
+                                searchResults.appendChild(div);
+                            });
+                            searchResults.style.display = 'block';
+                        } else {
+                            searchResults.style.display = 'none';
+                        }
+                    })
+                    .catch(err => console.error(err));
+            }, 300);
+        });
+
+        // Hide results when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-container')) {
+                searchResults.style.display = 'none';
+            }
+        });
+    </script>
 </body>
+
 </html>
