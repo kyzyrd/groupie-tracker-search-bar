@@ -65,12 +65,15 @@
 				<!-- Map Section -->
 				<section aria-labelledby="map-heading">
 					<h2 id="map-heading">Concert Map</h2>
-					<a href="{{ .GoogleMapsURL }}" target="_blank" rel="noopener noreferrer"
-						class="map-link button-style" aria-label="Open concert locations in Google Maps">
-						<div class="map-placeholder">
-							<span>📍 Click to open in Google Maps →</span>
-						</div>
-					</a>
+					<div class="map-container">
+						<a href="{{ .GoogleMapsURL }}" target="_blank" rel="noopener noreferrer">
+							<img src="{{ .GoogleMapsURL }}" alt="Map of concert locations" class="static-map-image"
+								onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+							<div class="map-placeholder" style="display: none;">
+								<span>📍 Click to view map</span>
+							</div>
+						</a>
+					</div>
 				</section>
 
 				<!-- Concerts by Location Section -->

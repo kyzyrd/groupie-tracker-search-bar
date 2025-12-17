@@ -3,22 +3,30 @@ package back
 import (
 	"fmt"
 	"net/http"
-	"net/url"
+	"strings"
 
 	"groupie-tracker/internal/utils"
 )
 
 //--------------------------------------------------------------------------------------|
 
-func generateGoogleMapsSearchURL(bandName string, coords map[string]utils.Coordinate) string {
+func generateStaticMapURL(coords map[string]utils.Coordinate) string {
 	if len(coords) == 0 {
-		return fmt.Sprintf("https://www.google.com/maps/search/?api=1&query=%s", url.QueryEscape(bandName))
+		return ""
 	}
 
+	// Yandex Static Maps API format: l=map&pt=lon,lat,style~...
+	var points []string
 	for _, coord := range coords {
-		return fmt.Sprintf("https://www.google.com/maps/search/?api=1&query=%f,%f", coord.Lat, coord.Lon)
+		// style 'pm2rdm' = placemark, color red, size medium
+		points = append(points, fmt.Sprintf("%f,%f,pm2rdm", coord.Lon, coord.Lat))
 	}
-	return ""
+
+	// Join all points with tilde '~'
+	ptParam := strings.Join(points, "~")
+
+	// Construct URL. l=map (layer map), lang=en_US
+	return fmt.Sprintf("https://static-maps.yandex.ru/1.x/?l=map&lang=en_US&pt=%s", ptParam)
 }
 
 //--------------------------------------------------------------------------------------|
@@ -54,10 +62,11 @@ func (h *_Back) Card(w http.ResponseWriter, r *http.Request) {
 		BrowserSrc    string
 	}{
 		Band:          band,
-		GoogleMapsURL: generateGoogleMapsSearchURL(bandName, band.Coordinates),
+		GoogleMapsURL: generateStaticMapURL(band.Coordinates),
 		BrowserSrc:    "/static/",
 	}
 
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := h.executeTemplate(w, "bandcard.html", templateData); err != nil {
 		h.error(w, http.StatusInternalServerError, "Failed to render template")
 	}

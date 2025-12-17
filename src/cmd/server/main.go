@@ -64,8 +64,8 @@ func initSrv(configPath string) string {
 
 	http.Handle(conf.BrowserSrc, createSrcHandler(conf.BrowserSrc, conf.StaticPath))
 
-	http.Handle("/", http.HandlerFunc(mh.Home))
-	http.Handle("/fullcard/", http.HandlerFunc(mh.Card))
+	http.Handle(conf.PatternHome, http.HandlerFunc(mh.Home))
+	http.Handle(conf.PatternBandInfo, http.HandlerFunc(mh.Card))
 	http.Handle("/api/search", http.HandlerFunc(mh.Search))
 
 	return fmt.Sprintf("%s:%d", conf.IP, conf.Port)

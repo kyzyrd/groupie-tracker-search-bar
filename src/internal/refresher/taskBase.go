@@ -12,19 +12,17 @@ import (
 //--------------------------------------------------------------------------------------|
 
 type rawDataAPI struct {
-	_artists   []utils.Artist
-	_locations struct {
+	Artists   []utils.Artist
+	Locations struct {
 		Index []utils.Location `json:"index"`
 	}
-	_dates struct {
+	Dates struct {
 		Index []utils.Dates `json:"index"`
 	}
-	_relations struct {
+	Relations struct {
 		Index []utils.Relation `json:"index"`
 	}
 }
-
-//--------------------------------------------------------------------------------------|
 
 //--------------------------------------------------------------------------------------|
 
@@ -38,10 +36,6 @@ func taskBase(base *utils.Base, APIs reqAPIs, taskCtrl *_taskCtrl) {
 			*base = freshBase
 		}
 		taskCtrl._mDataUpdate.Unlock()
-
-		if err == nil {
-			go fillCoordinates(base, taskCtrl._mDataUpdate)
-		}
 
 		taskCtrl._mDataUpdate.Lock()
 		taskCtrl._err = err
@@ -68,24 +62,24 @@ func updateBase(APIs reqAPIs) (utils.Base, error) {
 
 func loadData(APIs reqAPIs) (rawDataAPI, error) {
 	rawData := rawDataAPI{}
-	err := getAPI(APIs._artistsAPI, &rawData._artists)
+	err := getAPI(APIs._artistsAPI, &rawData.Artists)
 	if err != nil {
 		log.Printf("[ERROR] Failed to fetch artists: %v", err)
 		return rawDataAPI{}, err
 	}
-	err = getAPI(APIs._locationsAPI, &rawData._locations)
+	err = getAPI(APIs._locationsAPI, &rawData.Locations)
 	if err != nil {
 		log.Printf("[ERROR] Failed to fetch locations: %v", err)
 
 		return rawDataAPI{}, err
 	}
-	err = getAPI(APIs._datesAPI, &rawData._dates)
+	err = getAPI(APIs._datesAPI, &rawData.Dates)
 	if err != nil {
 		log.Printf("[ERROR] Failed to fetch dates: %v", err)
 
 		return rawDataAPI{}, err
 	}
-	err = getAPI(APIs._relationsAPI, &rawData._relations)
+	err = getAPI(APIs._relationsAPI, &rawData.Relations)
 	if err != nil {
 		log.Printf("[ERROR] Failed to fetch relations: %v", err)
 		return rawDataAPI{}, err
@@ -98,21 +92,21 @@ func loadData(APIs reqAPIs) (rawDataAPI, error) {
 
 func fillBase(base *utils.Base, rawData rawDataAPI) {
 	locMap := make(map[int]utils.Location)
-	for _, l := range rawData._locations.Index {
+	for _, l := range rawData.Locations.Index {
 		locMap[l.ID] = l
 	}
 
 	dateMap := make(map[int]utils.Dates)
-	for _, d := range rawData._dates.Index {
+	for _, d := range rawData.Dates.Index {
 		dateMap[d.ID] = d
 	}
 
 	relMap := make(map[int]utils.Relation)
-	for _, r := range rawData._relations.Index {
+	for _, r := range rawData.Relations.Index {
 		relMap[r.ID] = r
 	}
 
-	for _, artist := range rawData._artists {
+	for _, artist := range rawData.Artists {
 		var newBand utils.Band
 		newBand.ID = artist.ID
 		newBand.Image = artist.Image
@@ -133,40 +127,6 @@ func fillBase(base *utils.Base, rawData rawDataAPI) {
 		}
 
 		(*base)[newBand.Name] = newBand
-	}
-}
-
-//--------------------------------------------------------------------------------------|
-
-func fillCoordinates(base *utils.Base, mBase *Mutex) {
-	vals := []utils.Band{}
-
-	mBase.Lock()
-	for _, val := range *base {
-		vals = append(vals, val)
-	}
-	mBase.Unlock()
-
-	for _, val := range vals {
-		for _, location := range val.Locations {
-			lat, lon, err := utils.GeocodeLocation(location)
-			if err != nil {
-				log.Printf("[WARN] Geocoding failed for %s (%s): %v", val.Name, location, err)
-				continue
-			}
-
-			mBase.Lock()
-			if entry, ok := (*base)[val.Name]; ok {
-				entry.Coordinates[location] = utils.Coordinate{
-					Lat: lat,
-					Lon: lon,
-				}
-				(*base)[val.Name] = entry
-			}
-			mBase.Unlock()
-
-			time.Sleep(1100 * time.Millisecond)
-		}
 	}
 }
 

@@ -23,14 +23,22 @@
         </div>
     </header>
 
-    <main>
-        <!-- ... sidebar ... -->
-        <aside class="filter-sidebar">
-            <form action="/" method="GET" class="filter-form" id="filterForm">
-                <h3>Filters</h3>
+    <div class="filters-toggle-container">
+        <button id="toggleFilters" class="toggle-filters-btn">
+            <span>Filter Bands</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+            </svg>
+        </button>
+    </div>
 
-                <!-- Creation Date Slider -->
-                <div class="filter-group">
+    <!-- Collapsible Filter Section -->
+    <section id="filterSection" class="filter-section collapsed">
+        <form action="/" method="GET" class="filter-form-horizontal" id="filterForm">
+
+            <div class="filter-grid">
+                <!-- Creation Date -->
+                <div class="filter-col">
                     <label>Creation Date: <span id="creation-display" class="slider-val"></span></label>
                     <div class="dual-range-slider" id="creation-slider">
                         <div class="range-track"></div>
@@ -39,14 +47,13 @@
                         <input type="range" class="range-max" min="{{.MinCreationDate}}" max="{{.MaxCreationDate}}"
                             value="{{if .Filters.CreationDateMax}}{{.Filters.CreationDateMax}}{{else}}{{.MaxCreationDate}}{{end}}">
                     </div>
-                    <!-- Hidden inputs for backend -->
                     <input type="hidden" name="creation_min" id="input-creation-min">
                     <input type="hidden" name="creation_max" id="input-creation-max">
                 </div>
 
-                <!-- First Album Slider -->
-                <div class="filter-group">
-                    <label>First Album Year: <span id="album-display" class="slider-val"></span></label>
+                <!-- First Album -->
+                <div class="filter-col">
+                    <label>First Album: <span id="album-display" class="slider-val"></span></label>
                     <div class="dual-range-slider" id="album-slider">
                         <div class="range-track"></div>
                         <input type="range" class="range-min" min="{{.MinAlbumDate}}" max="{{.MaxAlbumDate}}"
@@ -54,45 +61,43 @@
                         <input type="range" class="range-max" min="{{.MinAlbumDate}}" max="{{.MaxAlbumDate}}"
                             value="{{if .Filters.FirstAlbumMax}}{{.Filters.FirstAlbumMax}}{{else}}{{.MaxAlbumDate}}{{end}}">
                     </div>
-                    <!-- Hidden inputs for backend -->
                     <input type="hidden" name="album_min" id="input-album-min">
                     <input type="hidden" name="album_max" id="input-album-max">
                 </div>
 
                 <!-- Members -->
-                <div class="filter-group">
-                    <label>Number of Members</label>
-                    <div class="checkbox-row">
+                <div class="filter-col">
+                    <label>Members</label>
+                    <div class="checkbox-row-compact">
                         {{ range $i := Seq 1 8 }}
-                        <label class="custom-checkbox">
+                        <label class="custom-checkbox-compact">
                             <input type="checkbox" name="members" value="{{$i}}">
-                            <span class="checkmark"></span>
-                            <span class="label-text">{{$i}}</span>
+                            <span class="checkmark-box">{{$i}}</span>
                         </label>
                         {{ end }}
                     </div>
                 </div>
 
                 <!-- Locations -->
-                <div class="filter-group">
-                    <label>Locations</label>
-                    <div class="custom-select-wrapper">
-                        <select name="locations" class="locations-select" multiple>
-                            {{ range .Locations }}
-                            <option value="{{ . }}">{{ . | FormatLocation }}</option>
-                            {{ end }}
-                        </select>
-                    </div>
-                    <small style="color: #666; display: block; margin-top: 5px; font-size: 0.8em;">Hold Ctrl to select
-                        multiple</small>
+                <div class="filter-col">
+                    <label>Location</label>
+                    <select name="locations" class="locations-dropdown">
+                        <option value="">Any Location</option>
+                        {{ range .Locations }}
+                        <option value="{{ . }}">{{ . | FormatLocation }}</option>
+                        {{ end }}
+                    </select>
                 </div>
+            </div>
 
-                <div class="filter-actions">
-                    <a href="/" class="reset-btn">Reset</a>
-                    <button type="submit" class="apply-btn">Apply Filters</button>
-                </div>
-            </form>
-        </aside>
+            <div class="filter-actions-row">
+                <a href="/" class="reset-link">Reset All</a>
+                <button type="submit" class="apply-btn-small">Apply Filters</button>
+            </div>
+        </form>
+    </section>
+
+    <main>
 
         <div class="content-box">
             <div class="card-grid">
@@ -268,7 +273,7 @@
                                     <span class="search-text">${item.text}</span>
                                     <span class="search-type">${item.type}</span>
                                 `;
-                                div.onclick = () => window.location.href = `/fullcard/?bandName=${encodeURIComponent(item.bandName)}`;
+                                div.onclick = () => window.location.href = `/band/?bandName=${encodeURIComponent(item.bandName)}`;
                                 div.onmouseenter = () => setActiveItem(index);
                                 searchResults.appendChild(div);
                             });
@@ -288,6 +293,14 @@
                 searchResults.style.display = 'none';
                 searchInput.setAttribute('aria-expanded', 'false');
             }
+        });
+
+        const toggleBtn = document.getElementById('toggleFilters');
+        const filterSection = document.getElementById('filterSection');
+
+        toggleBtn.addEventListener('click', () => {
+            filterSection.classList.toggle('collapsed');
+            toggleBtn.classList.toggle('active');
         });
 
         const urlParams = new URLSearchParams(window.location.search);

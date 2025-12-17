@@ -74,15 +74,12 @@ func (h *_Back) executeTemplate(w io.Writer, templateName string, data interface
 //--------------------------------------------------------------------------------------|
 
 func (h *_Back) getBand(bandName string) (utils.Band, error) {
-	h._mBase.RLock()
-	defer h._mBase.RUnlock()
-
 	if err := h._refresher.UpdateBase(); err != nil {
 		return utils.Band{}, fmt.Errorf("base update failed: %w", err)
 	}
 
-	h._mBase.Lock()
-	defer h._mBase.Unlock()
+	h._mBase.RLock()
+	defer h._mBase.RUnlock()
 
 	band, found := h._base[bandName]
 	if !found {
