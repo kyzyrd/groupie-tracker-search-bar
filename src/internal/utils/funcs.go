@@ -65,3 +65,9 @@ func CheckErr(err error) {
 		log.Fatal(err)
 	}
 }
+
+//--------------------------------------------------------------------------------------|
+
+func ContainsCaseInsensitive(s, substr string) bool {
+	return strings.Contains(strings.ToLower(s), strings.ToLower(substr))
+}

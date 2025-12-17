@@ -16,26 +16,24 @@ import (
 //--------------------------------------------------------------------------------------|
 
 type _Back struct {
-	_templates   *template.Template
-	_base        utils.Base
-	_refresher   *refresher.Refresher
-	_mTemplate   sync.RWMutex
-	_mBase       sync.RWMutex
-	_rapidApiKey string
+	_templates *template.Template
+	_base      utils.Base
+	_refresher *refresher.Refresher
+	_mTemplate sync.RWMutex
+	_mBase     sync.RWMutex
 }
 
 //--------------------------------------------------------------------------------------|
 
-func CreateNewBack(tmplPath string, updTimeout int64, rapidApiKey string) (*_Back, error) {
+func CreateNewBack(tmplPath string, updTimeout int64) (*_Back, error) {
 	if !strings.HasSuffix(tmplPath, "/") {
 		tmplPath += "/"
 	}
 
 	newMH := &_Back{
-		_templates:   nil,
-		_mTemplate:   sync.RWMutex{},
-		_mBase:       sync.RWMutex{},
-		_rapidApiKey: rapidApiKey,
+		_templates: nil,
+		_mTemplate: sync.RWMutex{},
+		_mBase:     sync.RWMutex{},
 	}
 
 	newMH._refresher = refresher.CreateNewRefresher(refresher.RefresherArgs{
@@ -46,7 +44,6 @@ func CreateNewBack(tmplPath string, updTimeout int64, rapidApiKey string) (*_Bac
 		LocationsAPI:  "https://groupietrackers.herokuapp.com/api/locations",
 		DatesAPI:      "https://groupietrackers.herokuapp.com/api/dates",
 		RelationAPI:   "https://groupietrackers.herokuapp.com/api/relation",
-		RapidApiKey:   rapidApiKey,
 		MTemplate:     &newMH._mTemplate,
 		MBase:         &newMH._mBase,
 		UpdateTimeout: updTimeout,

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"time"
 
 	"groupie-tracker/internal/utils"
 )
@@ -96,9 +97,23 @@ func loadData(APIs reqAPIs) (rawDataAPI, error) {
 //--------------------------------------------------------------------------------------|
 
 func fillBase(base *utils.Base, rawData rawDataAPI) {
-	var newBand utils.Band
+	locMap := make(map[int]utils.Location)
+	for _, l := range rawData._locations.Index {
+		locMap[l.ID] = l
+	}
+
+	dateMap := make(map[int]utils.Dates)
+	for _, d := range rawData._dates.Index {
+		dateMap[d.ID] = d
+	}
+
+	relMap := make(map[int]utils.Relation)
+	for _, r := range rawData._relations.Index {
+		relMap[r.ID] = r
+	}
 
 	for _, artist := range rawData._artists {
+		var newBand utils.Band
 		newBand.ID = artist.ID
 		newBand.Image = artist.Image
 		newBand.Name = artist.Name
@@ -107,25 +122,14 @@ func fillBase(base *utils.Base, rawData rawDataAPI) {
 		newBand.FirstAlbum = artist.FirstAlbum
 		newBand.Coordinates = make(map[string]utils.Coordinate)
 
-		for _, location := range rawData._locations.Index {
-			if location.ID == newBand.ID {
-				newBand.Locations = location.Locations
-				break
-			}
+		if loc, ok := locMap[newBand.ID]; ok {
+			newBand.Locations = loc.Locations
 		}
-
-		for _, date := range rawData._dates.Index {
-			if date.ID == newBand.ID {
-				newBand.ConcertDates = date.Dates
-				break
-			}
+		if date, ok := dateMap[newBand.ID]; ok {
+			newBand.ConcertDates = date.Dates
 		}
-
-		for _, relation := range rawData._relations.Index {
-			if relation.ID == newBand.ID {
-				newBand.DatesLocations = relation.DatesLocations
-				break
-			}
+		if rel, ok := relMap[newBand.ID]; ok {
+			newBand.DatesLocations = rel.DatesLocations
 		}
 
 		(*base)[newBand.Name] = newBand
@@ -160,6 +164,8 @@ func fillCoordinates(base *utils.Base, mBase *Mutex) {
 				(*base)[val.Name] = entry
 			}
 			mBase.Unlock()
+
+			time.Sleep(1100 * time.Millisecond)
 		}
 	}
 }

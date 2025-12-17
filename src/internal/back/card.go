@@ -10,46 +10,6 @@ import (
 
 //--------------------------------------------------------------------------------------|
 
-func generateRapidAPIStaticMapURL(coords map[string]utils.Coordinate, rapidApiKey string) string {
-	if len(coords) == 0 || rapidApiKey == "" {
-		return ""
-	}
-
-	first := true
-	centerCoord := ""
-
-	baseURL := "https://maptoolkit.p.rapidapi.com/staticmap"
-
-	params := url.Values{}
-
-	params.Set("rapidapi-key", rapidApiKey)
-	params.Set("size", "800x400")
-	params.Set("maptype", "terrain")
-	params.Set("format", "webp")
-
-	for _, coord := range coords {
-		latLon := fmt.Sprintf("%.4f,%.4f", coord.Lat, coord.Lon)
-
-		if first {
-			centerCoord = latLon
-			params.Set("center", centerCoord)
-			params.Set("zoom", "10")
-			first = false
-		}
-
-		marker := fmt.Sprintf("color:FF0000|anchor:bottom|center:%s", latLon)
-		params.Add("marker", marker)
-	}
-
-	if len(centerCoord) == 0 {
-		return ""
-	}
-
-	return baseURL + "?" + params.Encode()
-}
-
-//--------------------------------------------------------------------------------------|
-
 func generateGoogleMapsSearchURL(bandName string, coords map[string]utils.Coordinate) string {
 	if len(coords) == 0 {
 		return fmt.Sprintf("https://www.google.com/maps/search/?api=1&query=%s", url.QueryEscape(bandName))
@@ -88,17 +48,11 @@ func (h *_Back) Card(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	staticMapURL := generateRapidAPIStaticMapURL(band.Coordinates, h._rapidApiKey)
-
 	templateData := struct {
 		utils.Band
-		RapidApiKey   string
-		StaticMapURL  string
 		GoogleMapsURL string
 	}{
 		Band:          band,
-		RapidApiKey:   h._rapidApiKey,
-		StaticMapURL:  staticMapURL,
 		GoogleMapsURL: generateGoogleMapsSearchURL(bandName, band.Coordinates),
 	}
 

@@ -37,7 +37,6 @@ type RefresherArgs struct {
 	LocationsAPI     string
 	DatesAPI         string
 	RelationAPI      string
-	RapidApiKey      string
 	MTemplate, MBase *Mutex
 }
 
@@ -54,7 +53,6 @@ type reqAPIs struct {
 	_locationsAPI string
 	_datesAPI     string
 	_relationsAPI string
-	_rapidApiKey  string
 }
 
 //--------------------------------------------------------------------------------------|
@@ -91,7 +89,6 @@ func CreateNewRefresher(args RefresherArgs) *Refresher {
 		_locationsAPI: args.LocationsAPI,
 		_datesAPI:     args.DatesAPI,
 		_relationsAPI: args.RelationAPI,
-		_rapidApiKey:  args.RapidApiKey,
 	}
 	go taskBase(args.Base, apis, &newRefresher._ctrlBase)
 

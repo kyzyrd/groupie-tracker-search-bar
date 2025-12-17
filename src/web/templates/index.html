@@ -21,40 +21,48 @@
 
     <main>
         <aside class="filter-sidebar">
-            <form action="/" method="GET" class="filter-form">
+            <form action="/" method="GET" class="filter-form" id="filterForm">
                 <h3>Filters</h3>
 
-                <!-- Creation Date -->
+                <!-- Creation Date Slider -->
                 <div class="filter-group">
-                    <label>Creation Date</label>
-                    <div class="range-inputs">
-                        <input type="number" name="creation_min" placeholder="Min" min="{{.MinCreationDate}}"
-                            max="{{.MaxCreationDate}}" value="{{.Filters.CreationDateMin}}">
-                        <span>-</span>
-                        <input type="number" name="creation_max" placeholder="Max" min="{{.MinCreationDate}}"
-                            max="{{.MaxCreationDate}}" value="{{.Filters.CreationDateMax}}">
+                    <label>Creation Date: <span id="creation-display" class="slider-val"></span></label>
+                    <div class="dual-range-slider" id="creation-slider">
+                        <div class="range-track"></div>
+                        <input type="range" class="range-min" min="{{.MinCreationDate}}" max="{{.MaxCreationDate}}"
+                            value="{{if .Filters.CreationDateMin}}{{.Filters.CreationDateMin}}{{else}}{{.MinCreationDate}}{{end}}">
+                        <input type="range" class="range-max" min="{{.MinCreationDate}}" max="{{.MaxCreationDate}}"
+                            value="{{if .Filters.CreationDateMax}}{{.Filters.CreationDateMax}}{{else}}{{.MaxCreationDate}}{{end}}">
                     </div>
+                    <!-- Hidden inputs for backend -->
+                    <input type="hidden" name="creation_min" id="input-creation-min">
+                    <input type="hidden" name="creation_max" id="input-creation-max">
                 </div>
 
-                <!-- First Album Date -->
+                <!-- First Album Slider -->
                 <div class="filter-group">
-                    <label>First Album Year</label>
-                    <div class="range-inputs">
-                        <input type="number" name="album_min" placeholder="Min" min="{{.MinAlbumDate}}"
-                            max="{{.MaxAlbumDate}}" value="{{.Filters.FirstAlbumMin}}">
-                        <span>-</span>
-                        <input type="number" name="album_max" placeholder="Max" min="{{.MinAlbumDate}}"
-                            max="{{.MaxAlbumDate}}" value="{{.Filters.FirstAlbumMax}}">
+                    <label>First Album Year: <span id="album-display" class="slider-val"></span></label>
+                    <div class="dual-range-slider" id="album-slider">
+                        <div class="range-track"></div>
+                        <input type="range" class="range-min" min="{{.MinAlbumDate}}" max="{{.MaxAlbumDate}}"
+                            value="{{if .Filters.FirstAlbumMin}}{{.Filters.FirstAlbumMin}}{{else}}{{.MinAlbumDate}}{{end}}">
+                        <input type="range" class="range-max" min="{{.MinAlbumDate}}" max="{{.MaxAlbumDate}}"
+                            value="{{if .Filters.FirstAlbumMax}}{{.Filters.FirstAlbumMax}}{{else}}{{.MaxAlbumDate}}{{end}}">
                     </div>
+                    <!-- Hidden inputs for backend -->
+                    <input type="hidden" name="album_min" id="input-album-min">
+                    <input type="hidden" name="album_max" id="input-album-max">
                 </div>
 
                 <!-- Members -->
                 <div class="filter-group">
-                    <label>Members</label>
-                    <div class="checkbox-group">
+                    <label>Number of Members</label>
+                    <div class="checkbox-row">
                         {{ range $i := Seq 1 8 }}
-                        <label>
-                            <input type="checkbox" name="members" value="{{$i}}"> {{$i}}
+                        <label class="custom-checkbox">
+                            <input type="checkbox" name="members" value="{{$i}}">
+                            <span class="checkmark"></span>
+                            <span class="label-text">{{$i}}</span>
                         </label>
                         {{ end }}
                     </div>
@@ -63,35 +71,94 @@
                 <!-- Locations -->
                 <div class="filter-group">
                     <label>Locations</label>
-                    <select name="locations" class="locations-select" multiple>
-                        {{ range .Locations }}
-                        <option value="{{ . }}">{{ . | FormatLocation }}</option>
-                        {{ end }}
-                    </select>
-                    <small style="color: #888; display: block; margin-top: 5px;">Hold Ctrl to select multiple</small>
+                    <div class="custom-select-wrapper">
+                        <select name="locations" class="locations-select" multiple>
+                            {{ range .Locations }}
+                            <option value="{{ . }}">{{ . | FormatLocation }}</option>
+                            {{ end }}
+                        </select>
+                    </div>
+                    <small style="color: #666; display: block; margin-top: 5px; font-size: 0.8em;">Hold Ctrl to select
+                        multiple</small>
                 </div>
 
-                <button type="submit" class="apply-btn">Apply Filters</button>
+                <div class="filter-actions">
+                    <a href="/" class="reset-btn">Reset</a>
+                    <button type="submit" class="apply-btn">Apply Filters</button>
+                </div>
             </form>
         </aside>
 
         <div class="content-box">
             <div class="card-grid">
+                {{ if .Bands }}
                 {{ range .Bands }}
                 {{ template "previewcard.html" . }}
+                {{ end }}
+                {{ else }}
+                <div class="no-results">
+                    <h3>No bands found matching your criteria.</h3>
+                    <p>Try adjusting the filters or search query.</p>
+                </div>
                 {{ end }}
             </div>
         </div>
     </main>
+
     <script>
+        function initDualSlider(containerId, displayId, inputMinId, inputMaxId) {
+            const container = document.getElementById(containerId);
+            const sliderMin = container.querySelector('.range-min');
+            const sliderMax = container.querySelector('.range-max');
+            const track = container.querySelector('.range-track');
+            const display = document.getElementById(displayId);
+            const inputMin = document.getElementById(inputMinId);
+            const inputMax = document.getElementById(inputMaxId);
+
+            const minValLimit = parseInt(sliderMin.min);
+            const maxValLimit = parseInt(sliderMin.max);
+            const gap = 0;
+
+            function updateSlider() {
+                let val1 = parseInt(sliderMin.value);
+                let val2 = parseInt(sliderMax.value);
+
+                if (val2 - val1 < gap) {
+                    if (this === sliderMin) {
+                        sliderMin.value = val2 - gap;
+                    } else {
+                        sliderMax.value = val1 + gap;
+                    }
+                }
+
+                val1 = parseInt(sliderMin.value);
+                val2 = parseInt(sliderMax.value);
+
+                const percent1 = ((val1 - minValLimit) / (maxValLimit - minValLimit)) * 100;
+                const percent2 = ((val2 - minValLimit) / (maxValLimit - minValLimit)) * 100;
+
+                track.style.background = `linear-gradient(to right, #444 ${percent1}%, #eb7134 ${percent1}%, #eb7134 ${percent2}%, #444 ${percent2}%)`;
+
+                display.textContent = `${val1} - ${val2}`;
+                inputMin.value = val1;
+                inputMax.value = val2;
+            }
+
+            sliderMin.addEventListener('input', updateSlider);
+            sliderMax.addEventListener('input', updateSlider);
+
+            updateSlider();
+        }
+
+        initDualSlider('creation-slider', 'creation-display', 'input-creation-min', 'input-creation-max');
+        initDualSlider('album-slider', 'album-display', 'input-album-min', 'input-album-max');
+
         const searchInput = document.getElementById('search-input');
         const searchResults = document.getElementById('search-results');
         let timeout = null;
 
         searchInput.addEventListener('input', (e) => {
             const query = e.target.value.trim();
-
-            // Clear previous timeout
             if (timeout) clearTimeout(timeout);
 
             if (query.length === 0) {
@@ -99,7 +166,6 @@
                 return;
             }
 
-            // Debounce 300ms
             timeout = setTimeout(() => {
                 fetch(`/api/search?q=${encodeURIComponent(query)}`)
                     .then(res => res.json())
@@ -113,9 +179,7 @@
                                     <span class="search-text">${item.text}</span>
                                     <span class="search-type">${item.type}</span>
                                 `;
-                                div.onclick = () => {
-                                    window.location.href = `/fullcard/?bandName=${encodeURIComponent(item.bandName)}`;
-                                };
+                                div.onclick = () => window.location.href = `/fullcard/?bandName=${encodeURIComponent(item.bandName)}`;
                                 searchResults.appendChild(div);
                             });
                             searchResults.style.display = 'block';
@@ -127,12 +191,21 @@
             }, 300);
         });
 
-        // Hide results when clicking outside
         document.addEventListener('click', (e) => {
             if (!e.target.closest('.search-container')) {
                 searchResults.style.display = 'none';
             }
         });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const membersChecked = urlParams.getAll('members');
+        if (membersChecked.length > 0) {
+            document.querySelectorAll('input[name="members"]').forEach(cb => {
+                if (membersChecked.includes(cb.value)) {
+                    cb.checked = true;
+                }
+            });
+        }
     </script>
 </body>
 

@@ -43,7 +43,7 @@ func (h *_Back) Search(w http.ResponseWriter, r *http.Request) {
 
 	for _, band := range h._base {
 		// 1. Artist/Band Name
-		if strings.Contains(strings.ToLower(band.Name), query) {
+		if utils.ContainsCaseInsensitive(band.Name, query) {
 			results = append(results, SearchResult{
 				Text:     band.Name,
 				Type:     "artist/band",
@@ -54,7 +54,7 @@ func (h *_Back) Search(w http.ResponseWriter, r *http.Request) {
 
 		// 2. Members
 		for _, member := range band.Members {
-			if strings.Contains(strings.ToLower(member), query) {
+			if utils.ContainsCaseInsensitive(member, query) {
 				results = append(results, SearchResult{
 					Text:     member,
 					Type:     "member",
@@ -68,7 +68,7 @@ func (h *_Back) Search(w http.ResponseWriter, r *http.Request) {
 		for _, loc := range band.Locations {
 			formattedLoc := utils.FormatLocation(loc)
 
-			if strings.Contains(strings.ToLower(formattedLoc), query) {
+			if utils.ContainsCaseInsensitive(formattedLoc, query) {
 				results = append(results, SearchResult{
 					Text:     formattedLoc,
 					Type:     "location",

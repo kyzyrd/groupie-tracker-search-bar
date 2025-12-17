@@ -11,7 +11,6 @@ type SrvConfig struct {
 	PatternHome     string `json:"patternHome"`
 	PatternBandInfo string `json:"patternBandInfo"`
 	UpdateTimeout   int64  `json:"updateTimeout"`
-	RapidApiKey     string `json:"rapidApiKey"`
 }
 
 //--------------------------------------------------------------------------------------|

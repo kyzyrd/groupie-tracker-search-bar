@@ -18,23 +18,17 @@ func (h *_Back) Home(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h._refresher.UpdateBase(); err != nil {
-		h.error(w, http.StatusInternalServerError, "Failed to update band list CHECK")
+		h.error(w, http.StatusInternalServerError, "Failed to update band list")
 		return
 	}
 
 	h._mBase.Lock()
 	defer h._mBase.Unlock()
 
-	// 1. Collect Metadata
 	allBands, pageData := collectMetadata(h._base)
-
-	// 2. Parse Filters
 	filters := parseFilterState(r, pageData.MinCreationDate, pageData.MaxCreationDate, pageData.MinAlbumDate, pageData.MaxAlbumDate)
-
-	// 3. Apply Filters
 	filteredBands := applyFilters(allBands, filters)
 
-	// Update pageData with filtered bands and selected filters
 	pageData.Bands = filteredBands
 	pageData.Filters = filters
 
@@ -156,7 +150,7 @@ func applyFilters(allBands []utils.Band, filters utils.FilterState) []utils.Band
 			match := false
 			for _, bandLoc := range band.Locations {
 				for _, filterLoc := range filters.Locations {
-					if strings.Contains(strings.ToLower(bandLoc), strings.ToLower(filterLoc)) {
+					if utils.ContainsCaseInsensitive(bandLoc, filterLoc) {
 						match = true
 						break
 					}

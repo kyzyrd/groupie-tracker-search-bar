@@ -6,6 +6,5 @@
 	"browserSrc": "/static/",
 	"patternHome": "/",
 	"patternBandInfo": "/band/",
-	"updateTimeout": 5000,
-	"rapidApiKey": "c5e2fac039msha872de22e1dcc95p1e2d7fjsn4b2bb5d1edbf"
+	"updateTimeout": 5000
 }
