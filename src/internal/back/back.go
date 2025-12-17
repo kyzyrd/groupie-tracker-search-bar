@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 
 	"groupie-tracker/internal/refresher"
 	"groupie-tracker/internal/utils"
@@ -14,28 +15,26 @@ import (
 
 //--------------------------------------------------------------------------------------|
 
-type (
-	Back  = *_Back
-	_Back struct {
-		_templates         *template.Template
-		_base              utils.Base
-		_refresher         *refresher.Refresher
-		_mTemplate, _mBase *refresher.Mutex
-		_rapidApiKey       string
-	}
-)
+type _Back struct {
+	_templates   *template.Template
+	_base        utils.Base
+	_refresher   *refresher.Refresher
+	_mTemplate   sync.RWMutex
+	_mBase       sync.RWMutex
+	_rapidApiKey string
+}
 
 //--------------------------------------------------------------------------------------|
 
-func CreateNewBack(tmplPath string, updTimeout int64, rapidApiKey string) (Back, error) {
+func CreateNewBack(tmplPath string, updTimeout int64, rapidApiKey string) (*_Back, error) {
 	if !strings.HasSuffix(tmplPath, "/") {
 		tmplPath += "/"
 	}
 
 	newMH := &_Back{
 		_templates:   nil,
-		_mTemplate:   &refresher.Mutex{},
-		_mBase:       &refresher.Mutex{},
+		_mTemplate:   sync.RWMutex{},
+		_mBase:       sync.RWMutex{},
 		_rapidApiKey: rapidApiKey,
 	}
 
@@ -47,8 +46,9 @@ func CreateNewBack(tmplPath string, updTimeout int64, rapidApiKey string) (Back,
 		LocationsAPI:  "https://groupietrackers.herokuapp.com/api/locations",
 		DatesAPI:      "https://groupietrackers.herokuapp.com/api/dates",
 		RelationAPI:   "https://groupietrackers.herokuapp.com/api/relation",
-		MTemplate:     newMH._mTemplate,
-		MBase:         newMH._mBase,
+		RapidApiKey:   rapidApiKey,
+		MTemplate:     &newMH._mTemplate,
+		MBase:         &newMH._mBase,
 		UpdateTimeout: updTimeout,
 	})
 
@@ -75,6 +75,9 @@ func (h *_Back) executeTemplate(w io.Writer, templateName string, data interface
 //--------------------------------------------------------------------------------------|
 
 func (h *_Back) getBand(bandName string) (utils.Band, error) {
+	h._mBase.RLock()
+	defer h._mBase.RUnlock()
+
 	if err := h._refresher.UpdateBase(); err != nil {
 		return utils.Band{}, fmt.Errorf("base update failed: %w", err)
 	}

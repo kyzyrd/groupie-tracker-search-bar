@@ -36,14 +36,13 @@ func Seq(start, end int) []int {
 //--------------------------------------------------------------------------------------|
 
 func FormatLocation(s string) string {
-	s = strings.ReplaceAll(s, "_", " ")
-	s = strings.ReplaceAll(s, "-", ", ")
+	r := strings.NewReplacer("_", " ", "-", ", ")
+	s = r.Replace(s)
+
 	words := strings.Fields(s)
 	for i, w := range words {
 		if len(w) > 0 {
-			if w[0] >= 'a' && w[0] <= 'z' {
-				words[i] = string(w[0]-32) + w[1:]
-			}
+			words[i] = strings.ToUpper(string(w[0])) + w[1:]
 		}
 	}
 	return strings.Join(words, " ")

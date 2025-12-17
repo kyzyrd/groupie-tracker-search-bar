@@ -25,6 +25,8 @@ type rawDataAPI struct {
 
 //--------------------------------------------------------------------------------------|
 
+//--------------------------------------------------------------------------------------|
+
 func taskBase(base *utils.Base, APIs reqAPIs, taskCtrl *_taskCtrl) {
 	for {
 		<-taskCtrl._needUpdate
@@ -35,6 +37,10 @@ func taskBase(base *utils.Base, APIs reqAPIs, taskCtrl *_taskCtrl) {
 			*base = freshBase
 		}
 		taskCtrl._mDataUpdate.Unlock()
+
+		if err == nil {
+			go fillCoordinates(base, taskCtrl._mDataUpdate)
+		}
 
 		taskCtrl._mTask.Lock()
 		taskCtrl._err = err
@@ -99,10 +105,7 @@ func fillBase(base *utils.Base, rawData rawDataAPI) {
 		newBand.Members = artist.Members
 		newBand.CreationDate = artist.CreationDate
 		newBand.FirstAlbum = artist.FirstAlbum
-		newBand.Coordinates = make(map[string]struct {
-			Lat float64 `json:"lat"`
-			Lon float64 `json:"lon"`
-		})
+		newBand.Coordinates = make(map[string]utils.Coordinate)
 
 		for _, location := range rawData._locations.Index {
 			if location.ID == newBand.ID {
@@ -125,19 +128,39 @@ func fillBase(base *utils.Base, rawData rawDataAPI) {
 			}
 		}
 
-		for _, loc := range newBand.Locations {
-			lat, lon, err := utils.Geocode(loc)
-			if err == nil {
-				newBand.Coordinates[loc] = struct {
-					Lat float64 `json:"lat"`
-					Lon float64 `json:"lon"`
-				}{lat, lon}
-			} else {
-				fmt.Printf("Geocode error for %s: %v\n", loc, err)
-			}
-		}
-
 		(*base)[newBand.Name] = newBand
+	}
+}
+
+//--------------------------------------------------------------------------------------|
+
+func fillCoordinates(base *utils.Base, mBase *Mutex) {
+	vals := []utils.Band{}
+
+	mBase.Lock()
+	for _, val := range *base {
+		vals = append(vals, val)
+	}
+	mBase.Unlock()
+
+	for _, val := range vals {
+		for _, location := range val.Locations {
+			lat, lon, err := utils.GeocodeLocation(location)
+			if err != nil {
+				fmt.Println(err)
+				continue
+			}
+
+			mBase.Lock()
+			if entry, ok := (*base)[val.Name]; ok {
+				entry.Coordinates[location] = utils.Coordinate{
+					Lat: lat,
+					Lon: lon,
+				}
+				(*base)[val.Name] = entry
+			}
+			mBase.Unlock()
+		}
 	}
 }
 

@@ -5,18 +5,28 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
 //--------------------------------------------------------------------------------------|
 
-type GeoCodeResult struct {
-	Lat string `json:"lat"`
-	Lon string `json:"lon"`
+type MapToolkitGeocodeResult []struct {
+	DisplayPlace string `json:"display_name"`
+	Lat          string `json:"lat"`
+	Lon          string `json:"lon"`
 }
 
-var geoCache = make(map[string]struct{ Lat, Lon float64 })
+type safeCache struct {
+	sync.RWMutex
+	data map[string]Coordinate
+}
+
+var cache = safeCache{
+	data: make(map[string]Coordinate),
+}
 
 var locationAliases = map[string]string{
 	"willemstad-netherlands_antilles": "Willemstad, Curaçao",
@@ -47,14 +57,87 @@ var locationAliases = map[string]string{
 
 //--------------------------------------------------------------------------------------|
 
-func formatLocationName(s string) string {
-	words := strings.Fields(s)
-	for i, word := range words {
-		if len(word) > 0 {
-			words[i] = strings.ToUpper(word[:1]) + strings.ToLower(word[1:])
-		}
+func parseCoordinate(s string) (float64, error) {
+	return strconv.ParseFloat(s, 64)
+}
+
+//--------------------------------------------------------------------------------------|
+
+func GeocodeLocation(location string) (lat, lon float64, err error) {
+	cache.RLock()
+	if coord, ok := cache.data[location]; ok {
+		cache.RUnlock()
+		return coord.Lat, coord.Lon, nil
 	}
-	return strings.Join(words, " ")
+	cache.RUnlock()
+
+	queries := normalizeLocation(location)
+	var lastErr error
+	client := &http.Client{Timeout: 10 * time.Second}
+
+	for _, query := range queries {
+		var err error
+		var lat, lon float64
+
+		lat, lon, err = func(q string) (float64, float64, error) {
+			baseURL := "https://nominatim.openstreetmap.org/search"
+			params := url.Values{}
+			params.Set("q", q)
+			params.Set("format", "json")
+			params.Set("limit", "1")
+
+			req, err := http.NewRequest("GET", baseURL+"?"+params.Encode(), nil)
+			if err != nil {
+				return 0, 0, fmt.Errorf("failed to create request: %v", err)
+			}
+
+			req.Header.Add("User-Agent", "GroupieTracker/1.0 (study-project)")
+
+			resp, err := client.Do(req)
+			if err != nil {
+				return 0, 0, fmt.Errorf("request failed: %v", err)
+			}
+			defer resp.Body.Close()
+
+			if resp.StatusCode != http.StatusOK {
+				return 0, 0, fmt.Errorf("API request failed with status code: %d", resp.StatusCode)
+			}
+
+			var result MapToolkitGeocodeResult
+			if err = json.NewDecoder(resp.Body).Decode(&result); err != nil {
+				return 0, 0, fmt.Errorf("error decoding JSON response: %v", err)
+			}
+
+			if len(result) > 0 {
+				lat, err := parseCoordinate(result[0].Lat)
+				if err != nil {
+					return 0, 0, fmt.Errorf("error parsing latitude: %v", err)
+				}
+				lon, err := parseCoordinate(result[0].Lon)
+				if err != nil {
+					return 0, 0, fmt.Errorf("error parsing longitude: %v", err)
+				}
+				return lat, lon, nil
+			}
+
+			return 0, 0, fmt.Errorf("Nominatim returned no coordinates")
+		}(query)
+
+		if err == nil {
+			cache.Lock()
+			cache.data[location] = Coordinate{Lat: lat, Lon: lon}
+			cache.Unlock()
+			return lat, lon, nil
+		}
+		lastErr = err
+		time.Sleep(1 * time.Second)
+	}
+
+	if lastErr != nil {
+		return 0, 0, fmt.Errorf("geocoding failed for location '%s'. Last error: %v", location, lastErr)
+	}
+
+	return 0, 0, fmt.Errorf("geocoding failed for location: %s", location)
 }
 
 //--------------------------------------------------------------------------------------|
@@ -62,19 +145,15 @@ func formatLocationName(s string) string {
 func normalizeLocation(location string) []string {
 	lowerLoc := strings.ToLower(location)
 	if alias, ok := locationAliases[lowerLoc]; ok {
-		return []string{alias, formatLocationName(location)}
+		return []string{alias, FormatLocation(location)}
 	}
 
 	queries := []string{}
 
-	query := strings.ReplaceAll(location, "_", " ")
-	query = strings.ReplaceAll(query, "-", ", ")
-	query = formatLocationName(query)
+	query := FormatLocation(location)
 	queries = append(queries, query)
 
-	query2 := strings.ReplaceAll(location, "_", " ")
-	query2 = strings.ReplaceAll(query2, "-", " ")
-	query2 = formatLocationName(query2)
+	query2 := FormatLocation(location)
 	if query2 != query {
 		queries = append(queries, query2)
 	}
@@ -83,76 +162,9 @@ func normalizeLocation(location string) []string {
 		return r == '-' || r == '_'
 	})
 	if len(parts) > 0 && parts[0] != location {
-		cityName := formatLocationName(parts[0])
+		cityName := FormatLocation(parts[0])
 		queries = append(queries, cityName)
 	}
 
 	return queries
-}
-
-//--------------------------------------------------------------------------------------|
-
-func Geocode(location string) (float64, float64, error) {
-	if val, ok := geoCache[location]; ok {
-		return val.Lat, val.Lon, nil
-	}
-
-	queries := normalizeLocation(location)
-
-	var lastError error
-	for i, query := range queries {
-		lat, lon, err := geocodeQuery(query)
-		if err == nil {
-			geoCache[location] = struct{ Lat, Lon float64 }{lat, lon}
-
-			fmt.Printf("✓ Geocoded %s → %s (%.4f, %.4f)\n", location, query, lat, lon)
-
-			return lat, lon, nil
-		}
-		lastError = err
-
-		if i < len(queries)-1 {
-			time.Sleep(1100 * time.Millisecond)
-		}
-	}
-	fmt.Printf("⚠ Geocode failed for %s (tried %d variations)\n", location, len(queries))
-
-	if lastError != nil {
-		return 0, 0, fmt.Errorf("geocoding failed for %s after trying %d variations, last error: %w", location, len(queries), lastError)
-	}
-	return 0, 0, fmt.Errorf("no results found for %s (tried: %s)", location, strings.Join(queries, ", "))
-}
-
-//--------------------------------------------------------------------------------------|
-
-func geocodeQuery(query string) (float64, float64, error) {
-	apiURL := fmt.Sprintf("https://nominatim.openstreetmap.org/search?format=json&q=%s", url.QueryEscape(query))
-
-	req, err := http.NewRequest("GET", apiURL, nil)
-	if err != nil {
-		return 0, 0, err
-	}
-	req.Header.Set("User-Agent", "GroupieTracker/1.0")
-
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Do(req)
-	if err != nil {
-		return 0, 0, err
-	}
-	defer resp.Body.Close()
-
-	var results []GeoCodeResult
-	if err := json.NewDecoder(resp.Body).Decode(&results); err != nil {
-		return 0, 0, err
-	}
-
-	if len(results) == 0 {
-		return 0, 0, fmt.Errorf("no results found for %s", query)
-	}
-
-	var lat, lon float64
-	fmt.Sscanf(results[0].Lat, "%f", &lat)
-	fmt.Sscanf(results[0].Lon, "%f", &lon)
-
-	return lat, lon, nil
 }

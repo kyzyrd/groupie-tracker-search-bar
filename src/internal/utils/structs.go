@@ -19,19 +19,16 @@ type SrvConfig struct {
 type Base = map[string]Band
 
 type Band struct {
-	ID             int                 `json:"id"`
-	Image          string              `json:"image"`
-	Name           string              `json:"name"`
-	Members        []string            `json:"members"`
-	CreationDate   int                 `json:"creationDate"`
-	FirstAlbum     string              `json:"firstAlbum"`
-	Locations      []string            `json:"locations"`
-	ConcertDates   []string            `json:"concertDates"`
-	DatesLocations map[string][]string `json:"datesLocations"`
-	Coordinates    map[string]struct {
-		Lat float64 `json:"lat"`
-		Lon float64 `json:"lon"`
-	} `json:"coordinates"`
+	ID             int                   `json:"id"`
+	Image          string                `json:"image"`
+	Name           string                `json:"name"`
+	Members        []string              `json:"members"`
+	CreationDate   int                   `json:"creationDate"`
+	FirstAlbum     string                `json:"firstAlbum"`
+	Locations      []string              `json:"locations"`
+	ConcertDates   []string              `json:"concertDates"`
+	DatesLocations map[string][]string   `json:"datesLocations"`
+	Coordinates    map[string]Coordinate `json:"coordinates"`
 }
 
 //--------------------------------------------------------------------------------------|
@@ -101,4 +98,11 @@ type PageData struct {
 	MinAlbumDate    int
 	MaxAlbumDate    int
 	Filters         FilterState
+}
+
+//--------------------------------------------------------------------------------------|
+
+type Coordinate struct {
+	Lat float64 `json:"lat"`
+	Lon float64 `json:"lon"`
 }
