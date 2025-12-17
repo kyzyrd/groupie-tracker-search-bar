@@ -1,40 +1,37 @@
 .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); 
-    gap: 20px; 
-    padding: 20px;
-    max-height: calc(100vh - 160px); 
-    overflow-y: auto; 
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 24px;
+    padding: 20px 0;
 }
 
 .card {
-    background-color: #e8e4e4;
+    background: #181818;
+    padding: 16px;
     border-radius: 8px;
-	box-shadow: 4px 4px 6px #111;
-    padding: 20px;
-    text-align: center;
-    transition: transform 0.3s, box-shadow 0.3s;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    transition: background 0.3s ease;
+    cursor: pointer;
 }
 
 .card:hover {
-    transform: translateY(-5px);
-    box-shadow: 8px 8px 16px #222;
+    background: #282828;
 }
 
 .card img {
-    max-width: 100%;
-    border-radius: 8px;
-	box-shadow: 4px 4px 6px #777;
+    width: 100%;
+    aspect-ratio: 1/1;
     object-fit: cover;
-    height: 200px; 
-    margin-bottom: 10px;
+    border-radius: 6px; /* Slightly rounded images */
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
 }
 
 .card .card-title {
-    font-size: 18px;
-    color: #333;
-    font-weight: bold;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

@@ -34,68 +34,63 @@
 
     <!-- Collapsible Filter Section -->
     <section id="filterSection" class="filter-section collapsed">
-        <form action="/" method="GET" class="filter-form-horizontal" id="filterForm">
-
-            <div class="filter-grid">
-                <!-- Creation Date -->
-                <div class="filter-col">
-                    <label>Creation Date: <span id="creation-display" class="slider-val"></span></label>
-                    <div class="dual-range-slider" id="creation-slider">
-                        <div class="range-track"></div>
-                        <input type="range" class="range-min" min="{{.MinCreationDate}}" max="{{.MaxCreationDate}}"
-                            value="{{if .Filters.CreationDateMin}}{{.Filters.CreationDateMin}}{{else}}{{.MinCreationDate}}{{end}}">
-                        <input type="range" class="range-max" min="{{.MinCreationDate}}" max="{{.MaxCreationDate}}"
-                            value="{{if .Filters.CreationDateMax}}{{.Filters.CreationDateMax}}{{else}}{{.MaxCreationDate}}{{end}}">
-                    </div>
-                    <input type="hidden" name="creation_min" id="input-creation-min">
-                    <input type="hidden" name="creation_max" id="input-creation-max">
+    <form action="/" method="GET" class="filter-form-horizontal" id="filterForm">
+        <div class="filter-row-container">
+            <div class="filter-item">
+                <label>Creation: <span id="creation-display" class="slider-val"></span></label>
+                <div class="dual-range-slider" id="creation-slider">
+                    <div class="range-track"></div>
+                    <input type="range" class="range-min" min="{{.MinCreationDate}}" max="{{.MaxCreationDate}}"
+                        value="{{if .Filters.CreationDateMin}}{{.Filters.CreationDateMin}}{{else}}{{.MinCreationDate}}{{end}}">
+                    <input type="range" class="range-max" min="{{.MinCreationDate}}" max="{{.MaxCreationDate}}"
+                        value="{{if .Filters.CreationDateMax}}{{.Filters.CreationDateMax}}{{else}}{{.MaxCreationDate}}{{end}}">
                 </div>
+                <input type="hidden" name="creation_min" id="input-creation-min">
+                <input type="hidden" name="creation_max" id="input-creation-max">
+            </div>
 
-                <!-- First Album -->
-                <div class="filter-col">
-                    <label>First Album: <span id="album-display" class="slider-val"></span></label>
-                    <div class="dual-range-slider" id="album-slider">
-                        <div class="range-track"></div>
-                        <input type="range" class="range-min" min="{{.MinAlbumDate}}" max="{{.MaxAlbumDate}}"
-                            value="{{if .Filters.FirstAlbumMin}}{{.Filters.FirstAlbumMin}}{{else}}{{.MinAlbumDate}}{{end}}">
-                        <input type="range" class="range-max" min="{{.MinAlbumDate}}" max="{{.MaxAlbumDate}}"
-                            value="{{if .Filters.FirstAlbumMax}}{{.Filters.FirstAlbumMax}}{{else}}{{.MaxAlbumDate}}{{end}}">
-                    </div>
-                    <input type="hidden" name="album_min" id="input-album-min">
-                    <input type="hidden" name="album_max" id="input-album-max">
+            <div class="filter-item">
+                <label>Album: <span id="album-display" class="slider-val"></span></label>
+                <div class="dual-range-slider" id="album-slider">
+                    <div class="range-track"></div>
+                    <input type="range" class="range-min" min="{{.MinAlbumDate}}" max="{{.MaxAlbumDate}}"
+                        value="{{if .Filters.FirstAlbumMin}}{{.Filters.FirstAlbumMin}}{{else}}{{.MinAlbumDate}}{{end}}">
+                    <input type="range" class="range-max" min="{{.MinAlbumDate}}" max="{{.MaxAlbumDate}}"
+                        value="{{if .Filters.FirstAlbumMax}}{{.Filters.FirstAlbumMax}}{{else}}{{.MaxAlbumDate}}{{end}}">
                 </div>
+                <input type="hidden" name="album_min" id="input-album-min">
+                <input type="hidden" name="album_max" id="input-album-max">
+            </div>
 
-                <!-- Members -->
-                <div class="filter-col">
-                    <label>Members</label>
-                    <div class="checkbox-row-compact">
-                        {{ range $i := Seq 1 8 }}
-                        <label class="custom-checkbox-compact">
-                            <input type="checkbox" name="members" value="{{$i}}">
-                            <span class="checkmark-box">{{$i}}</span>
-                        </label>
-                        {{ end }}
-                    </div>
-                </div>
-
-                <!-- Locations -->
-                <div class="filter-col">
-                    <label>Location</label>
-                    <select name="locations" class="locations-dropdown">
-                        <option value="">Any Location</option>
-                        {{ range .Locations }}
-                        <option value="{{ . }}">{{ . | FormatLocation }}</option>
-                        {{ end }}
-                    </select>
+            <div class="filter-item">
+                <label>Members</label>
+                <div class="checkbox-row-compact">
+                    {{ range $i := Seq 1 8 }}
+                    <label class="custom-checkbox-compact">
+                        <input type="checkbox" name="members" value="{{$i}}">
+                        <span class="checkmark-box">{{$i}}</span>
+                    </label>
+                    {{ end }}
                 </div>
             </div>
 
-            <div class="filter-actions-row">
-                <a href="/" class="reset-link">Reset All</a>
-                <button type="submit" class="apply-btn-small">Apply Filters</button>
+            <div class="filter-item">
+                <label>Location</label>
+                <select name="locations" class="locations-dropdown">
+                    <option value="">Any Location</option>
+                    {{ range .Locations }}
+                    <option value="{{ . }}">{{ . | FormatLocation }}</option>
+                    {{ end }}
+                </select>
             </div>
-        </form>
-    </section>
+
+            <div class="filter-item-actions">
+                <button type="submit" class="apply-btn-small">Apply</button>
+                <a href="/" class="reset-link">Reset</a>
+            </div>
+        </div>
+    </form>
+</section>
 
     <main>
 
@@ -204,27 +199,27 @@
         let timeout = null;
         let activeIndex = -1;
 
-        function setActiveItem(index) {
-            const items = searchResults.querySelectorAll('.search-item');
-            if (items.length === 0) return;
+function setActiveItem(index) {
+    const items = searchResults.querySelectorAll('.search-item');
+    if (items.length === 0) return;
 
-            // Wrap around
-            if (index >= items.length) index = 0;
-            if (index < 0) index = items.length - 1;
+    if (index >= items.length) index = 0;
+    if (index < 0) index = items.length - 1;
 
-            activeIndex = index;
+    activeIndex = index;
 
-            items.forEach((item, i) => {
-                if (i === index) {
-                    item.classList.add('active-item');
-                    item.scrollIntoView({ block: 'nearest' });
-                    // Update ARIA
-                    searchInput.setAttribute('aria-activedescendant', `result-${i}`);
-                } else {
-                    item.classList.remove('active-item');
-                }
-            });
+    items.forEach((item, i) => {
+        if (i === index) {
+            item.classList.add('active-item');
+            item.setAttribute('aria-selected', 'true'); // Added for A11y
+            item.scrollIntoView({ block: 'nearest' });
+            searchInput.setAttribute('aria-activedescendant', `result-${i}`);
+        } else {
+            item.classList.remove('active-item');
+            item.setAttribute('aria-selected', 'false'); // Added for A11y
         }
+    });
+}
 
         searchInput.addEventListener('keydown', (e) => {
             const items = searchResults.querySelectorAll('.search-item');
@@ -270,9 +265,15 @@
                                 div.id = `result-${index}`;
                                 div.role = 'option';
                                 div.innerHTML = `
-                                    <span class="search-text">${item.text}</span>
-                                    <span class="search-type">${item.type}</span>
-                                `;
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <img src="${item.image || '/static/img/placeholder.png'}" 
+             style="width: 32px; height: 32px; border-radius: 4px; object-fit: cover;">
+        <div>
+            <div class="search-text" style="font-weight: 600;">${item.text}</div>
+            <div class="search-type" style="font-size: 11px; opacity: 0.7;">${item.type}</div>
+        </div>
+    </div>
+`;
                                 div.onclick = () => window.location.href = `/band/?bandName=${encodeURIComponent(item.bandName)}`;
                                 div.onmouseenter = () => setActiveItem(index);
                                 searchResults.appendChild(div);

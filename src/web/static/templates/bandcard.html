@@ -7,31 +7,35 @@
 	<meta name="description"
 		content="Concert information for {{ .Name }} - View upcoming concert dates, locations, and band member details.">
 
-	<!-- Open Graph / Social Media Meta Tags -->
 	<meta property="og:title" content="{{ .Name }} - Concert Information">
 	<meta property="og:description"
 		content="View concert dates and locations for {{ .Name }}. Formed in {{ .CreationDate }}.">
+	<meta property="og:description" content="View concert dates and locations for {{ .Name }}. Formed in {{ .CreationDate }}.">
 	<meta property="og:image" content="{{ .Image }}">
 	<meta property="og:type" content="music.musician">
 
-	<!-- Title -->
 	<title>{{ .Name }} - Concert Information | Groupie Tracker</title>
 
-
-
-	<!-- Stylesheets -->
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="{{.BrowserSrc}}css/bandcard.css">
 
-
 </head>
 
 <body>
 	<main role="main" aria-label="Band information page for {{ .Name }}">
+        
+       <header>
+    <div class="logo">GROUPIE-TRACKER</div>
+    <div class="search-container">
+        <input type="text" id="search-input" placeholder="Search..." autocomplete="off">
+        <div id="search-results" class="search-results"></div>
+    </div>
+    <button onclick="location.href='/'" class="go-home">Home</button>
+</header>
+
 		<div class="group-container">
-			<!-- Left Panel: Band Info -->
 			<aside class="left-panel" aria-label="Band details">
 				<div class="group-image">
 					<img src="{{ .Image }}" alt="Photo of {{ .Name }}" loading="lazy">
@@ -60,9 +64,7 @@
 				</div>
 			</aside>
 
-			<!-- Right Panel: Concert Information -->
 			<div class="right-panel" role="region" aria-label="Concert information">
-				<!-- Map Section -->
 				<section aria-labelledby="map-heading">
 					<h2 id="map-heading">Concert Map</h2>
 					<div class="map-container">
@@ -76,7 +78,6 @@
 					</div>
 				</section>
 
-				<!-- Concerts by Location Section -->
 				<section aria-labelledby="concerts-heading">
 					<h2 id="concerts-heading">Concerts by Location</h2>
 					<div class="concerts-grid" role="list">
@@ -93,8 +94,6 @@
 			</div>
 		</div>
 	</main>
-
-
 </body>
 
 </html>
