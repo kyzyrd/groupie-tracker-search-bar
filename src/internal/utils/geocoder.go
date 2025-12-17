@@ -30,30 +30,53 @@ var cache = safeCache{
 }
 
 var locationAliases = map[string]string{
-	"willemstad-netherlands_antilles": "Willemstad, Curaçao",
-	"netherlands_antilles":            "Curaçao",
-	"curacao":                         "Curaçao",
+	"toronto, usa":  "Toronto, Ontario, Canada",
+	"montreal, usa": "Montreal, Quebec, Canada",
+	"seattle, usa":  "Seattle, Washington, USA",
+	"del mar, usa":  "Del Mar, California, USA",
 
-	"saint_louis-usa":         "St. Louis, Missouri, USA",
-	"saint_petersburg-russia": "St. Petersburg, Russia",
-	"new_york-usa":            "New York City, USA",
-	"los_angeles-usa":         "Los Angeles, California, USA",
-	"san_francisco-usa":       "San Francisco, California, USA",
+	"napoca, romania":                 "Cluj-Napoca, Romania",
+	"abu dhabi, united arab emirates": "Abu Dhabi, United Arab Emirates",
+	"dubai, united arab emirates":     "Dubai, United Arab Emirates",
+	"westcliff on sea, uk":            "Westcliff-on-Sea, United Kingdom",
 
-	"london-uk":     "London, United Kingdom",
-	"manchester-uk": "Manchester, United Kingdom",
-	"birmingham-uk": "Birmingham, United Kingdom",
+	"monchengladbach, germany":       "Mönchengladbach, Germany",
+	"noumea, new caledonia":          "Nouméa, New Caledonia",
+	"san jose, costa rica":           "San José, Costa Rica",
+	"pagney derriere barine, france": "Pagney-derrière-Barine, France",
 
-	"tokyo-japan":            "Tokyo, Japan",
-	"paris-france":           "Paris, France",
-	"berlin-germany":         "Berlin, Germany",
-	"moscow-russia":          "Moscow, Russia",
-	"sydney-australia":       "Sydney, Australia",
-	"melbourne":              "Melbourne, Australia",
-	"rio_de_janeiro-brazil":  "Rio de Janeiro, Brazil",
-	"sao_paulo-brazil":       "São Paulo, Brazil",
-	"buenos_aires-argentina": "Buenos Aires, Argentina",
-	"mexico_city-mexico":     "Mexico City, Mexico",
+	"st louis, usa":            "St. Louis, Missouri, USA",
+	"saint louis, usa":         "St. Louis, Missouri, USA",
+	"st petersburg, russia":    "St. Petersburg, Russia",
+	"saint petersburg, russia": "St. Petersburg, Russia",
+	"new york, usa":            "New York City, USA",
+	"los angeles, usa":         "Los Angeles, California, USA",
+	"san francisco, usa":       "San Francisco, California, USA",
+
+	"willemstad, netherlands antilles": "Willemstad, Curaçao",
+	"netherlands antilles":             "Curaçao",
+	"curacao":                          "Curaçao",
+
+	"london, uk":     "London, United Kingdom",
+	"manchester, uk": "Manchester, United Kingdom",
+	"birmingham, uk": "Birmingham, United Kingdom",
+	"tokyo, japan":   "Tokyo, Japan",
+	"paris, france":  "Paris, France",
+}
+
+//--------------------------------------------------------------------------------------|
+
+func PrepareBandData(band *Band) {
+	for i, loc := range band.Locations {
+		band.Locations[i] = FormatLocation(loc)
+	}
+
+	normalizedMap := make(map[string][]string)
+	for rawLoc, dates := range band.DatesLocations {
+		cleanLoc := FormatLocation(rawLoc)
+		normalizedMap[cleanLoc] = dates
+	}
+	band.DatesLocations = normalizedMap
 }
 
 //--------------------------------------------------------------------------------------|
@@ -187,26 +210,30 @@ func GeocodeLocation(location string) (lat, lon float64, err error) {
 
 func normalizeLocation(location string) []string {
 	lowerLoc := strings.ToLower(location)
+
 	if alias, ok := locationAliases[lowerLoc]; ok {
-		return []string{alias, FormatLocation(location)}
+		return []string{alias}
 	}
 
-	queries := []string{}
-
-	query := FormatLocation(location)
-	queries = append(queries, query)
-
-	query2 := FormatLocation(location)
-	if query2 != query {
-		queries = append(queries, query2)
-	}
+	var queries []string
 
 	parts := strings.FieldsFunc(location, func(r rune) bool {
-		return r == '-' || r == '_'
+		return r == '-' || r == '_' || r == ','
 	})
-	if len(parts) > 0 && parts[0] != location {
-		cityName := FormatLocation(parts[0])
-		queries = append(queries, cityName)
+
+	for i := range parts {
+		parts[i] = strings.TrimSpace(parts[i])
+	}
+
+	queries = append(queries, FormatLocation(location))
+
+	for i := 1; i < len(parts); i++ {
+		broaderQuery := strings.Join(parts[i:], "-")
+		formatted := FormatLocation(broaderQuery)
+
+		if formatted != queries[len(queries)-1] {
+			queries = append(queries, formatted)
+		}
 	}
 
 	return queries

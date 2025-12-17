@@ -15,17 +15,13 @@ func generateStaticMapURL(coords map[string]utils.Coordinate) string {
 		return ""
 	}
 
-	// Yandex Static Maps API format: l=map&pt=lon,lat,style~...
 	var points []string
 	for _, coord := range coords {
-		// style 'pm2rdm' = placemark, color red, size medium
 		points = append(points, fmt.Sprintf("%f,%f,pm2rdm", coord.Lon, coord.Lat))
 	}
 
-	// Join all points with tilde '~'
 	ptParam := strings.Join(points, "~")
 
-	// Construct URL. l=map (layer map), lang=en_US
 	return fmt.Sprintf("https://static-maps.yandex.ru/1.x/?l=map&lang=en_US&pt=%s", ptParam)
 }
 
@@ -48,6 +44,8 @@ func (h *_Back) Card(w http.ResponseWriter, r *http.Request) {
 		h.error(w, http.StatusNotFound, "Band not found")
 		return
 	}
+
+	utils.PrepareBandData(&band)
 
 	for _, loc := range band.Locations {
 		if _, exists := band.Coordinates[loc]; !exists {
