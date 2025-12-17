@@ -6,22 +6,23 @@ A Go web application that displays band information, with preview and detailed v
 
 ## Features
 
-* Band preview cards on the homepage
-* Detailed band pages with:
-  - Members
-  - Creation date
-  - First album
-  - Locations with interactive maps
-  - Dates
-  - Concert dates and locations
-* **Geocoding Integration**: Automatic geocoding of concert locations using OpenStreetMap Nominatim API
-  - Smart location normalization with aliases for problematic locations
-  - Caching mechanism to minimize API calls
-  - Multiple query strategies for better geocoding accuracy
-* **Interactive Maps**: Concert locations displayed on maps with coordinate markers
-* Automatic refresh for templates and data (configurable interval)
-* Static assets served from a specified directory
-* **Secure Templating**: Uses Go's `html/template` package to ensure safety against XSS attacks.
+* **Modern Dark UI**: A sleek, responsive dark theme styled with **Poppins** typography.
+* **Advanced Filtering**:
+  * Dual-handle range sliders for *Creation Date* and *First Album Year*.
+  * Custom checkbox interface for *Member Count*.
+  * Multi-select logic for *Locations*.
+* **Smart Search**: Debounced search bar with instant dropdown results.
+* **Band Details**:
+  * Rich profile with members, history, and album info.
+  * **Interactive Google Maps**: Direct links to concert locations on Google Maps using precise coordinates.
+* **Geocoding Engine**:
+  * Powered by **OpenStreetMap Nominatim** (No API Key required).
+  * **Asynchronous Processing**: Geocoding runs in the background to ensure fast startup.
+  * **Rate Limiting**: Strict 1.1s delay between requests to comply with Nominatim usage policies.
+  * **Smart Caching**: In-memory caching to minimize redundant API calls.
+* **Resilient Architecture**:
+  * Automatic data refreshing found in `refresher/`.
+  * Secure templating and error handling.
 
 ---
 
@@ -30,7 +31,7 @@ A Go web application that displays band information, with preview and detailed v
 ### Prerequisites
 
 - Go 1.16+
-- `config.json` in the project root with required settings
+- `configs/config.json` in the project root
 
 ### Setup
 
@@ -40,26 +41,24 @@ git clone https://01.tomorrow-school.ai/git/dkyzyr/groupie-tracker
 cd groupie-tracker/src
 ```
 
-Ensure `config.json` is present in the root folder.
-
 ---
 
 ## Usage
 
+Run the server using the configuration file:
+
 ```bash
-cd src
-go run cmd/main.go configs/config.json
+go run cmd/server/main.go configs/config.json
 ```
 
-- Homepage: `http://<ip>:<port>/` — band preview cards  
-- Band details:  
-  `http://<ip>:<port>/fullcard?bandName=<band-name>`
+- Homepage: `http://localhost:8080/`
+- Band details: `http://localhost:8080/fullcard?bandName=<band-name>`
 
 ---
 
 ## Configuration
 
-`config.json` example:
+`configs/config.json` example:
 
 ```json
 {
@@ -81,25 +80,17 @@ go run cmd/main.go configs/config.json
 ```
 groupie-tracker/
 ├── cmd/
-|   ├── main.go                   # Entry point
+│   └── server/
+│       └── main.go           # Entry point
 ├── configs/
-|   ├── config.json               # Configuration
+│   └── config.json           # Configuration
 ├── internal/
-│   ├── back/                     # HTTP handling & rendering
-│   │   ├── home.go               # Homepage rendering
-│   │   ├── card.go               # Detailed band cards
-│   │   └── back.go               # Core handler & data logic
-│   ├── refresher/                # Periodic updates
-│   │   ├── refresher.go          # Refresher logic
-│   │   ├── taskBase.go           # API data fetching
-│   │   └── taskTemplates.go      # Template loading
-│   └── utils/                    # Helpers & data models
-│       ├── funcs.go              # API calls, error handling
-│       ├── geocoder.go           # Geocoding logic with caching & location normalization
-│       └── structs.go            # Config, band, API response models
+│   ├── back/                 # HTTP handlers (search, home, card)
+│   ├── refresher/            # Background data fetching & geocoding task
+│   └── utils/                # Geocoder, struct definitions, helpers
 └── web/
-    ├── static/                   # CSS, images, etc.
-    └── templates/                # HTML templates (index, bandcard, previewcard, error)
+    ├── static/               # CSS (Dark theme, responsive)
+    └── templates/            # HTML templates
 ```
 
 ---
@@ -113,30 +104,16 @@ groupie-tracker/
 
 ---
 
-## Geocoding
+## Geocoding & Maps
 
-The application includes automatic geocoding of concert locations to display them on interactive maps.
+The application automatically converts concert location strings (e.g., "new_york-usa") into geographic coordinates (Lat/Lon) to provide direct Google Maps links.
 
-### Implementation Details
+### How it Works
 
-- **API Provider**: OpenStreetMap Nominatim API
-- **Caching**: Results are cached in memory to minimize API calls
-- **Rate Limiting**: 1.1-second delay between failed attempts to respect Nominatim's usage policy
-- **Smart Normalization**: 
-  - Location aliases for known problematic locations (e.g., Netherlands Antilles → Curaçao)
-  - Multiple query strategies (replacing underscores, hyphens with proper formatting)
-  - Fallback mechanisms for better geocoding success rate
-
-### Features
-
-1. **Location Aliases**: Predefined mappings for ambiguous or outdated location names
-2. **Multi-strategy Queries**: Tries multiple variations of location names to find matches
-3. **Error Handling**: Detailed error messages with last error context for debugging
-4. **Coordinate Storage**: Lat/Lon coordinates stored alongside location data
-
-### Usage
-
-Geocoding happens automatically when band data is loaded. Coordinates are stored in the `Band.Coordinates` map and can be accessed in templates for map rendering.
+1.  **Provider**: Uses **OpenStreetMap Nominatim** API.
+2.  **Background Process**: Geocoding happens in a separate goroutine (`taskBase.go`) so it never blocks the UI.
+3.  **Rate Limiting**: A strict **1.1-second delay** is enforced between every request to respect API limits.
+4.  **Normalization**: Location aliases (e.g., "netherlands_antilles" -> "Curaçao") are handled automatically.
 
 ---
 ## Error Handling

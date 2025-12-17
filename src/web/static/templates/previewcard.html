@@ -1,4 +1,4 @@
-<a href="/fullcard/?bandName={{ .Name }}">
+<a href="/fullcard/?bandName={{ .Name | urlquery }}">
     <div class="card">
         <img src="{{ .Image }}" alt="{{ .Name }}">
         <div class="card-title">{{ .Name }}</div>

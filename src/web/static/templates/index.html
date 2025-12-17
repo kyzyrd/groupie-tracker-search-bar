@@ -5,8 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Groupie Tracker</title>
-    <link rel="stylesheet" href="/static/css/index.css">
-    <link rel="stylesheet" href="/static/css/previewcard.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{.BrowserSrc}}css/index.css">
+    <link rel="stylesheet" href="{{.BrowserSrc}}css/previewcard.css">
 </head>
 
 <body>
@@ -14,12 +17,14 @@
     <header>
         <div class="logo">GROUPIE-TRACKER</div>
         <div class="search-container">
-            <input type="text" id="search-input" placeholder="Search bands, members, locations..." autocomplete="off">
-            <div id="search-results" class="search-results"></div>
+            <input type="text" id="search-input" placeholder="Search bands, members, locations..." autocomplete="off"
+                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
+            <div id="search-results" class="search-results" role="listbox"></div>
         </div>
     </header>
 
     <main>
+        <!-- ... sidebar ... -->
         <aside class="filter-sidebar">
             <form action="/" method="GET" class="filter-form" id="filterForm">
                 <h3>Filters</h3>
@@ -103,6 +108,42 @@
                 {{ end }}
             </div>
         </div>
+
+        <!-- Data Status Indicator -->
+        <div id="data-status" class="data-status {{.DataStatus}}" title="Data Source Status">
+            <span class="status-dot"></span> {{ if eq .DataStatus "ok" }} Live Data {{ else }} Cached/Stale Data {{ end
+            }}
+        </div>
+        <style>
+            .data-status {
+                position: fixed;
+                bottom: 10px;
+                right: 10px;
+                background: #2f3034;
+                color: #888;
+                padding: 5px 10px;
+                border-radius: 20px;
+                font-size: 12px;
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+                border: 1px solid #444;
+                z-index: 1000;
+            }
+
+            .status-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: #4caf50;
+            }
+
+            .data-status:not(.ok) .status-dot {
+                background: #ff9800;
+            }
+        </style>
+
     </main>
 
     <script>
@@ -156,13 +197,59 @@
         const searchInput = document.getElementById('search-input');
         const searchResults = document.getElementById('search-results');
         let timeout = null;
+        let activeIndex = -1;
+
+        function setActiveItem(index) {
+            const items = searchResults.querySelectorAll('.search-item');
+            if (items.length === 0) return;
+
+            // Wrap around
+            if (index >= items.length) index = 0;
+            if (index < 0) index = items.length - 1;
+
+            activeIndex = index;
+
+            items.forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active-item');
+                    item.scrollIntoView({ block: 'nearest' });
+                    // Update ARIA
+                    searchInput.setAttribute('aria-activedescendant', `result-${i}`);
+                } else {
+                    item.classList.remove('active-item');
+                }
+            });
+        }
+
+        searchInput.addEventListener('keydown', (e) => {
+            const items = searchResults.querySelectorAll('.search-item');
+            if (items.length === 0) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setActiveItem(activeIndex + 1);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setActiveItem(activeIndex - 1);
+            } else if (e.key === 'Enter') {
+                if (activeIndex >= 0 && activeIndex < items.length) {
+                    e.preventDefault();
+                    items[activeIndex].click();
+                }
+            } else if (e.key === 'Escape') {
+                searchResults.style.display = 'none';
+                searchInput.blur();
+            }
+        });
 
         searchInput.addEventListener('input', (e) => {
             const query = e.target.value.trim();
+            activeIndex = -1;
             if (timeout) clearTimeout(timeout);
 
             if (query.length === 0) {
                 searchResults.style.display = 'none';
+                searchInput.setAttribute('aria-expanded', 'false');
                 return;
             }
 
@@ -172,19 +259,24 @@
                     .then(data => {
                         searchResults.innerHTML = '';
                         if (data && data.length > 0) {
-                            data.forEach(item => {
+                            data.forEach((item, index) => {
                                 const div = document.createElement('div');
                                 div.className = 'search-item';
+                                div.id = `result-${index}`;
+                                div.role = 'option';
                                 div.innerHTML = `
                                     <span class="search-text">${item.text}</span>
                                     <span class="search-type">${item.type}</span>
                                 `;
                                 div.onclick = () => window.location.href = `/fullcard/?bandName=${encodeURIComponent(item.bandName)}`;
+                                div.onmouseenter = () => setActiveItem(index);
                                 searchResults.appendChild(div);
                             });
                             searchResults.style.display = 'block';
+                            searchInput.setAttribute('aria-expanded', 'true');
                         } else {
                             searchResults.style.display = 'none';
+                            searchInput.setAttribute('aria-expanded', 'false');
                         }
                     })
                     .catch(err => console.error(err));
@@ -194,6 +286,7 @@
         document.addEventListener('click', (e) => {
             if (!e.target.closest('.search-container')) {
                 searchResults.style.display = 'none';
+                searchInput.setAttribute('aria-expanded', 'false');
             }
         });
 
@@ -207,6 +300,12 @@
             });
         }
     </script>
+    <style>
+        .search-item.active-item {
+            background-color: #444;
+            border-left: 3px solid #eb7134;
+        }
+    </style>
 </body>
 
 </html>

@@ -1,5 +1,5 @@
 body {
-	font-family: sans-serif;
+	font-family: 'Poppins', sans-serif;
 	background-color: #222326;
 	display: flex;
 	justify-content: center;
@@ -7,6 +7,29 @@ body {
 	min-height: 100vh;
 	margin: 0;
 	padding: 20px;
+}
+
+.map-error {
+	color: #e74c3c;
+	background-color: #3a2626;
+}
+
+@media (max-width: 768px) {
+	.group-container {
+		grid-template-columns: 1fr;
+		padding: 15px;
+	}
+
+	.right-panel {
+		padding-left: 0;
+		border-left: none;
+		border-top: 1px solid #444;
+		padding-top: 20px;
+	}
+
+	.dates-locations-grid {
+		grid-template-columns: 1fr;
+	}
 }
 
 .group-container {
@@ -107,7 +130,6 @@ h2 {
 	color: #666;
 }
 
-/* Новый блок для расположения в два столбца */
 .dates-locations-grid {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
@@ -136,7 +158,6 @@ h2 {
 	border-bottom: 1px solid #555;
 }
 
-/* Google Static Maps container */
 .map-link {
 	display: block;
 	position: relative;
@@ -191,7 +212,6 @@ h2 {
 	outline-offset: 2px;
 }
 
-/* Map notice/error states */
 .map-notice,
 .map-error {
 	padding: 2rem;

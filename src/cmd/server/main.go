@@ -6,6 +6,9 @@ import (
 	"net/http"
 	"os"
 
+	"os/signal"
+	"syscall"
+
 	"groupie-tracker/internal/back"
 	"groupie-tracker/internal/utils"
 )
@@ -17,6 +20,31 @@ func main() {
 		fmt.Printf("Usage: ./server <srv_config.json>\n")
 		os.Exit(1)
 	}
+
+	// 1. Ensure data directory exists
+	if err := os.MkdirAll("data", 0755); err != nil {
+		fmt.Printf("Failed to create data directory: %v\n", err)
+	}
+
+	// 2. Load Cache
+	cachePath := "data/cache.json"
+	if err := utils.LoadCache(cachePath); err != nil {
+		fmt.Printf("Failed to load cache: %v\n", err)
+	}
+
+	// 3. Setup Graceful Shutdown
+	c := make(chan os.Signal, 1)
+	signal.Notify(c, os.Interrupt, syscall.SIGTERM)
+	go func() {
+		<-c
+		fmt.Println("\nShutting down...")
+		if err := utils.SaveCache(cachePath); err != nil {
+			fmt.Printf("Failed to save cache: %v\n", err)
+		} else {
+			fmt.Println("Cache saved successfully.")
+		}
+		os.Exit(0)
+	}()
 
 	addr := initSrv(os.Args[1])
 

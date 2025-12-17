@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -57,8 +58,39 @@ var locationAliases = map[string]string{
 
 //--------------------------------------------------------------------------------------|
 
-func parseCoordinate(s string) (float64, error) {
-	return strconv.ParseFloat(s, 64)
+func LoadCache(path string) error {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return err
+	}
+
+	cache.Lock()
+	defer cache.Unlock()
+
+	if err := json.Unmarshal(data, &cache.data); err != nil {
+		return err
+	}
+	fmt.Printf("Loaded %d locations from cache\n", len(cache.data))
+	return nil
+}
+
+func SaveCache(path string) error {
+	cache.RLock()
+	data, err := json.MarshalIndent(cache.data, "", "  ")
+	cache.RUnlock()
+	if err != nil {
+		return err
+	}
+
+	tmpPath := path + ".tmp"
+	if err := os.WriteFile(tmpPath, data, 0644); err != nil {
+		return err
+	}
+
+	return os.Rename(tmpPath, path)
 }
 
 //--------------------------------------------------------------------------------------|
@@ -74,6 +106,8 @@ func GeocodeLocation(location string) (lat, lon float64, err error) {
 	queries := normalizeLocation(location)
 	var lastErr error
 	client := &http.Client{Timeout: 10 * time.Second}
+
+	wait := 1100 * time.Millisecond
 
 	for _, query := range queries {
 		var err error
@@ -99,6 +133,9 @@ func GeocodeLocation(location string) (lat, lon float64, err error) {
 			}
 			defer resp.Body.Close()
 
+			if resp.StatusCode == http.StatusTooManyRequests {
+				return 0, 0, fmt.Errorf("429 Too Many Requests")
+			}
 			if resp.StatusCode != http.StatusOK {
 				return 0, 0, fmt.Errorf("API request failed with status code: %d", resp.StatusCode)
 			}
@@ -129,8 +166,14 @@ func GeocodeLocation(location string) (lat, lon float64, err error) {
 			cache.Unlock()
 			return lat, lon, nil
 		}
+
 		lastErr = err
-		time.Sleep(1 * time.Second)
+
+		if strings.Contains(err.Error(), "429") {
+			wait *= 2
+		}
+
+		time.Sleep(wait)
 	}
 
 	if lastErr != nil {
@@ -167,4 +210,10 @@ func normalizeLocation(location string) []string {
 	}
 
 	return queries
+}
+
+//--------------------------------------------------------------------------------------|
+
+func parseCoordinate(s string) (float64, error) {
+	return strconv.ParseFloat(s, 64)
 }

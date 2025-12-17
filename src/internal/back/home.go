@@ -85,6 +85,8 @@ func collectMetadata(base utils.Base) ([]utils.Band, utils.PageData) {
 		MaxCreationDate: maxCreation,
 		MinAlbumDate:    minAlbum,
 		MaxAlbumDate:    maxAlbum,
+		BrowserSrc:      "/static/",
+		DataStatus:      "ok",
 	}
 }
 

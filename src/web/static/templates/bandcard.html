@@ -20,7 +20,10 @@
 
 
 	<!-- Stylesheets -->
-	<link rel="stylesheet" href="/static/css/bandcard.css">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="{{.BrowserSrc}}css/bandcard.css">
 
 
 </head>
@@ -62,8 +65,8 @@
 				<!-- Map Section -->
 				<section aria-labelledby="map-heading">
 					<h2 id="map-heading">Concert Map</h2>
-					<a href="{{ .GoogleMapsURL }}" target="_blank" rel="noopener noreferrer" class="map-link button-style"
-						aria-label="Open concert locations in Google Maps">
+					<a href="{{ .GoogleMapsURL }}" target="_blank" rel="noopener noreferrer"
+						class="map-link button-style" aria-label="Open concert locations in Google Maps">
 						<div class="map-placeholder">
 							<span>📍 Click to open in Google Maps →</span>
 						</div>

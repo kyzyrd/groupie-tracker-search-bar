@@ -97,6 +97,8 @@ type PageData struct {
 	MinAlbumDate    int
 	MaxAlbumDate    int
 	Filters         FilterState
+	BrowserSrc      string
+	DataStatus      string
 }
 
 //--------------------------------------------------------------------------------------|

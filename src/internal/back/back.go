@@ -36,14 +36,16 @@ func CreateNewBack(tmplPath string, updTimeout int64) (*_Back, error) {
 		_mBase:     sync.RWMutex{},
 	}
 
+	const BaseAPI = "https://groupietrackers.herokuapp.com/api"
+
 	newMH._refresher = refresher.CreateNewRefresher(refresher.RefresherArgs{
 		Templates:     &newMH._templates,
 		Base:          &newMH._base,
 		TemplatePath:  tmplPath,
-		ArtistsAPI:    "https://groupietrackers.herokuapp.com/api/artists",
-		LocationsAPI:  "https://groupietrackers.herokuapp.com/api/locations",
-		DatesAPI:      "https://groupietrackers.herokuapp.com/api/dates",
-		RelationAPI:   "https://groupietrackers.herokuapp.com/api/relation",
+		ArtistsAPI:    BaseAPI + "/artists",
+		LocationsAPI:  BaseAPI + "/locations",
+		DatesAPI:      BaseAPI + "/dates",
+		RelationAPI:   BaseAPI + "/relation",
 		MTemplate:     &newMH._mTemplate,
 		MBase:         &newMH._mBase,
 		UpdateTimeout: updTimeout,

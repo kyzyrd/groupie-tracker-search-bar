@@ -51,9 +51,11 @@ func (h *_Back) Card(w http.ResponseWriter, r *http.Request) {
 	templateData := struct {
 		utils.Band
 		GoogleMapsURL string
+		BrowserSrc    string
 	}{
 		Band:          band,
 		GoogleMapsURL: generateGoogleMapsSearchURL(bandName, band.Coordinates),
+		BrowserSrc:    "/static/",
 	}
 
 	if err := h.executeTemplate(w, "bandcard.html", templateData); err != nil {

@@ -2,7 +2,7 @@ package refresher
 
 import (
 	"encoding/json"
-	"fmt"
+	"log"
 	"net/http"
 	"time"
 
@@ -43,10 +43,10 @@ func taskBase(base *utils.Base, APIs reqAPIs, taskCtrl *_taskCtrl) {
 			go fillCoordinates(base, taskCtrl._mDataUpdate)
 		}
 
-		taskCtrl._mTask.Lock()
+		taskCtrl._mDataUpdate.Lock()
 		taskCtrl._err = err
 		taskCtrl._status = _STATUS_SLEEP
-		taskCtrl._mTask.Unlock()
+		taskCtrl._mDataUpdate.Unlock()
 	}
 }
 
@@ -70,24 +70,24 @@ func loadData(APIs reqAPIs) (rawDataAPI, error) {
 	rawData := rawDataAPI{}
 	err := getAPI(APIs._artistsAPI, &rawData._artists)
 	if err != nil {
-		fmt.Println("_artists")
+		log.Printf("[ERROR] Failed to fetch artists: %v", err)
 		return rawDataAPI{}, err
 	}
 	err = getAPI(APIs._locationsAPI, &rawData._locations)
 	if err != nil {
-		fmt.Println("_locations")
+		log.Printf("[ERROR] Failed to fetch locations: %v", err)
 
 		return rawDataAPI{}, err
 	}
 	err = getAPI(APIs._datesAPI, &rawData._dates)
 	if err != nil {
-		fmt.Println("_dates")
+		log.Printf("[ERROR] Failed to fetch dates: %v", err)
 
 		return rawDataAPI{}, err
 	}
 	err = getAPI(APIs._relationsAPI, &rawData._relations)
 	if err != nil {
-		fmt.Println("relations")
+		log.Printf("[ERROR] Failed to fetch relations: %v", err)
 		return rawDataAPI{}, err
 	}
 
@@ -151,7 +151,7 @@ func fillCoordinates(base *utils.Base, mBase *Mutex) {
 		for _, location := range val.Locations {
 			lat, lon, err := utils.GeocodeLocation(location)
 			if err != nil {
-				fmt.Println(err)
+				log.Printf("[WARN] Geocoding failed for %s (%s): %v", val.Name, location, err)
 				continue
 			}
 
@@ -173,7 +173,11 @@ func fillCoordinates(base *utils.Base, mBase *Mutex) {
 //--------------------------------------------------------------------------------------|
 
 func getAPI(url string, data any) error {
-	resp, err := http.Get(url)
+	client := http.Client{
+		Timeout: 30 * time.Second,
+	}
+
+	resp, err := client.Get(url)
 	if err != nil {
 		return err
 	}
