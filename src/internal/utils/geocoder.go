@@ -14,7 +14,7 @@ import (
 
 //--------------------------------------------------------------------------------------|
 
-type MapToolkitGeocodeResult []struct {
+type MapGeocodeResult []struct {
 	DisplayPlace string `json:"display_name"`
 	Lat          string `json:"lat"`
 	Lon          string `json:"lon"`
@@ -100,6 +100,8 @@ func LoadCache(path string) error {
 	return nil
 }
 
+//--------------------------------------------------------------------------------------|
+
 func SaveCache(path string) error {
 	cache.RLock()
 	data, err := json.MarshalIndent(cache.data, "", "  ")
@@ -163,7 +165,7 @@ func GeocodeLocation(location string) (lat, lon float64, err error) {
 				return 0, 0, fmt.Errorf("API request failed with status code: %d", resp.StatusCode)
 			}
 
-			var result MapToolkitGeocodeResult
+			var result MapGeocodeResult
 			if err = json.NewDecoder(resp.Body).Decode(&result); err != nil {
 				return 0, 0, fmt.Errorf("error decoding JSON response: %v", err)
 			}

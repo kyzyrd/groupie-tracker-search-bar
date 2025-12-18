@@ -43,8 +43,8 @@ func (h *_Back) Home(w http.ResponseWriter, r *http.Request) {
 func collectMetadata(base utils.Base) ([]utils.Band, utils.PageData) {
 	var allBands []utils.Band
 	locationsSet := make(map[string]bool)
-	minCreation, maxCreation := 3000, 0
-	minAlbum, maxAlbum := 3000, 0
+	minCreation, maxCreation := 2026, 1900
+	minAlbum, maxAlbum := 2026, 1900
 
 	for _, band := range base {
 		allBands = append(allBands, band)
