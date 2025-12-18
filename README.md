@@ -6,23 +6,21 @@ A Go web application that displays band information, with preview and detailed v
 
 ## Features
 
-* **Modern Dark UI**: A sleek, responsive dark theme styled with **Poppins** typography.
 * **Advanced Filtering**:
   * Dual-handle range sliders for *Creation Date* and *First Album Year*.
-  * Custom checkbox interface for *Member Count*.
-  * Multi-select logic for *Locations*.
-* **Smart Search**: Debounced search bar with instant dropdown results.
+  * Filter by *Member Count*.
+  * Location-based filtering for concert venues.
+* **Smart Search**: Search-as-you-type functionality with debouncing and a categorized results dropdown.
 * **Band Details**:
-  * Rich profile with members, history, and album info.
-  * **Interactive Google Maps**: Direct links to concert locations on Google Maps using precise coordinates.
+  * Detailed artist profiles with member lists and discography.
+  * **Interactive Maps**: Visualization of concert locations using **Yandex Static Maps**.
 * **Geocoding Engine**:
-  * Powered by **OpenStreetMap Nominatim** (No API Key required).
-  * **Asynchronous Processing**: Geocoding runs in the background to ensure fast startup.
-  * **Rate Limiting**: Strict 1.1s delay between requests to comply with Nominatim usage policies.
-  * **Smart Caching**: In-memory caching to minimize redundant API calls.
+  * Powered by **OpenStreetMap Nominatim** to convert text locations into geographic coordinates.
+  * **Persistent Caching**: Unlike simple in-memory caches, this app saves all discovered coordinates to `data/cache.json` upon exit (**Graceful Shutdown**), preventing redundant API calls on the next run.
+  * **Rate Limiting**: Strict **1.1s delay** between geocoding requests to comply with Nominatim usage policies.
 * **Resilient Architecture**:
-  * Automatic data refreshing found in `refresher/`.
-  * Secure templating and error handling.
+  * Background data and template refreshing "on the fly" without restarting the server.
+  * Thread-safe data management using RWMutex.
 
 ---
 
@@ -38,7 +36,6 @@ A Go web application that displays band information, with preview and detailed v
 ```bash
 # Clone the repository
 git clone https://01.tomorrow-school.ai/git/dkyzyr/groupie-tracker
-cd groupie-tracker/src
 ```
 
 ---
@@ -48,6 +45,7 @@ cd groupie-tracker/src
 Run the server using the configuration file:
 
 ```bash
+cd src
 go run cmd/server/main.go configs/config.json
 ```
 
@@ -63,7 +61,7 @@ go run cmd/server/main.go configs/config.json
 ```json
 {
   "staticPath": "web/static/",
-  "templatePath": "web/templates/",
+  "templatePath": "web/static/templates/",
   "ip": "127.0.0.1",
   "port": 8080,
   "browserSrc": "/src/",
@@ -84,13 +82,14 @@ groupie-tracker/
 │       └── main.go           # Entry point
 ├── configs/
 │   └── config.json           # Configuration
+├── data/
+│   └── cache.json            # Cached coordinates
 ├── internal/
 │   ├── back/                 # HTTP handlers (search, home, card)
 │   ├── refresher/            # Background data fetching & geocoding task
 │   └── utils/                # Geocoder, struct definitions, helpers
 └── web/
-    ├── static/               # CSS (Dark theme, responsive)
-    └── templates/            # HTML templates
+    └── static/               # CSS (Dark theme, responsive) and HTML templates
 ```
 
 ---
@@ -106,28 +105,23 @@ groupie-tracker/
 
 ## Geocoding & Maps
 
-The application automatically converts concert location strings (e.g., "new_york-usa") into geographic coordinates (Lat/Lon) to provide direct Google Maps links.
+The application automatically converts concert location strings (e.g., "new_york-usa") into geographic coordinates (Lat/Lon).
 
 ### How it Works
 
-1.  **Provider**: Uses **OpenStreetMap Nominatim** API.
-2.  **Background Process**: Geocoding happens in a separate goroutine (`taskBase.go`) so it never blocks the UI.
-3.  **Rate Limiting**: A strict **1.1-second delay** is enforced between every request to respect API limits.
-4.  **Normalization**: Location aliases (e.g., "netherlands_antilles" -> "Curaçao") are handled automatically.
+1. **Request**: When a user opens a band card, the system checks if coordinates for its locations exist in the cache.
 
+2. **Processing**: If missing, it queries Nominatim with built-in normalization and aliases (e.g., fixing "usa" to specific regions as defined in `geocoder.go`).
+
+3. **Persistence**: Coordinates are stored in a global safe-map. When the application receives a termination signal (SIGINT/SIGTERM), it automatically triggers `utils.SaveCache` to write data to `data/cache.json`.
+
+4. **Visualization**: The coordinates are used to build a **Yandex Static Maps URL**, displaying all concert points on a single map image.
 ---
 ## Error Handling
-The application uses a **two-level error handling strategy**:
-1. **Startup phase (``main.go``, config loading, initial setup)**
-* Any fatal error stops the application (```utils.CheckErr```).
-* Example: missing ```config.json```, invalid port, or template path.
-2. **HTTP request handling (```back```)**
-* All handlers return errors through a centralized ```h.error(w, status, message)``` method.
-* If a template or data is missing, the server returns the proper HTTP status (e.g., 404, 500).
-3. **Global panic recovery**
-* Catches any panic during request processing.
-* Logs the error and stack trace.
+The application employs a robust error management strategy:
 
-## Notes
+1. **Startup Phase**: Validates `config.json`, port availability, and template paths. Critical failures stop the server with a descriptive log.
 
-* `updateTimeout` in `config.json` is in milliseconds
+2. **HTTP Runtime**: All handlers route errors through a centralized `h.error(w, status, message)` method, rendering a custom `error.html` page.
+
+3. **Graceful Shutdown**: Intercepts system interrupts to ensure the geocoding cache is successfully flushed to disk before the process ends.
