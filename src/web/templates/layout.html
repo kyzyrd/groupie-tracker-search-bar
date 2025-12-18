@@ -1,0 +1,33 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{template "title" .}} | Groupie Tracker</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/static/css/global.css">
+    {{block "styles" .}}{{end}}
+</head>
+<body>
+    <header class="main-header">
+        <a href="/" class="logo">GROUPIE-TRACKER</a>
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search bands, members, locations..." autocomplete="off">
+            <div id="search-results" class="search-results"></div>
+        </div>
+        {{if .IsBandPage}}<button onclick="location.href='/'" class="btn-primary">Home</button>{{end}}
+    </header>
+
+    <main role="main">
+        {{template "content" .}}
+    </main>
+
+    <script src="/static/js/script.js"></script>
+</body>
+</html>
+{{end}}

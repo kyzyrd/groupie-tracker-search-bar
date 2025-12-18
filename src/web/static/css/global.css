@@ -1,0 +1,125 @@
+/* GLOBAL SETTINGS & VARIABLES */
+:root {
+    --brand-green: #1DB954;
+    --brand-orange: #eb7134;
+    --bg-black: #000000;
+    --bg-dark: #121212;
+    --bg-grey: #242424;
+    --text-main: #ffffff;
+    --text-dim: #b3b3b3;
+    --radius-pill: 500px;
+    --radius-card: 8px;
+    --transition: 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-black);
+    color: var(--text-main);
+    font-family: 'Poppins', sans-serif;
+    line-height: 1.6;
+}
+
+/* REUSABLE SCROLLBAR */
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-track { background: var(--bg-black); }
+::-webkit-scrollbar-thumb { 
+    background: #4f4f4f; 
+    border-radius: 6px; 
+    border: 3px solid var(--bg-black); 
+}
+
+/* SHARED HEADER */
+header.main-header {
+    background: var(--bg-black);
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.logo {
+    color: var(--brand-green);
+    font-size: 24px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* SEARCH COMPONENT (Used on all pages) */
+.search-container { position: relative; }
+#search-input {
+    width: 350px;
+    padding: 12px 24px;
+    border-radius: var(--radius-pill);
+    border: none;
+    background: var(--bg-grey);
+    color: #fff;
+}
+
+.search-results {
+    position: absolute;
+    top: 110%;
+    width: 100%;
+    background: var(--bg-grey);
+    border-radius: 8px;
+    max-height: 400px;
+    overflow-y: auto;
+    display: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* BUTTONS (KISS/DRY) */
+.btn-primary {
+    background: var(--brand-green);
+    color: #000;
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 10px 24px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform var(--transition);
+}
+.btn-primary:hover { transform: scale(1.05); }
+
+/* PREVIEW CARDS (Moved from previewcard.css) */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 24px;
+    padding: 20px;
+}
+
+.card {
+    background: #181818;
+    padding: 16px;
+    border-radius: var(--radius-card);
+    transition: background var(--transition);
+}
+.card:hover { background: #282828; }
+.card img {
+    width: 100%;
+    aspect-ratio: 1/1;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+/* ERROR PAGE STYLES (YAGNI - No need for separate file) */
+.error-container {
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+.error-code { font-size: 8rem; color: var(--brand-orange); }

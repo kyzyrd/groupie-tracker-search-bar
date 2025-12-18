@@ -1,63 +1,46 @@
 package service
 
 import (
-	"strconv"
 	"strings"
+	"time"
 
 	"groupie-tracker/internal/models"
 )
 
-func ApplyFilters(bands []models.Band, f models.FilterState) []models.Band {
-	var filtered []models.Band
-
+func ApplyFilters(bands []*models.Band, f models.FilterState) []*models.Band {
+	var filtered []*models.Band
 	for _, b := range bands {
-		if f.CreationDateMin != 0 || f.CreationDateMax != 0 {
-			if b.CreationDate < f.CreationDateMin || b.CreationDate > f.CreationDateMax {
-				continue
-			}
+		if b.CreationDate < f.CreationDateMin || b.CreationDate > f.CreationDateMax {
+			continue
 		}
 
-		if f.FirstAlbumMin != 0 || f.FirstAlbumMax != 0 {
-			albumYear := ParseYear(b.FirstAlbum)
-			if albumYear < f.FirstAlbumMin || albumYear > f.FirstAlbumMax {
-				continue
-			}
+		albumYear := ParseYear(b.FirstAlbum)
+		if albumYear < f.Min || albumYear > f.Max {
+			continue
 		}
 
-		if len(f.Members) > 0 {
-			if !containsInt(f.Members, len(b.Members)) {
-				continue
-			}
+		if len(f.Members) > 0 && !contains(f.Members, len(b.Members)) {
+			continue
 		}
 
-		if len(f.Locations) > 0 {
-			if !matchLocations(b.Locations, f.Locations) {
-				continue
-			}
+		if len(f.Locations) > 0 && !matchLocations(b.Locations, f.Locations) {
+			continue
 		}
 
 		filtered = append(filtered, b)
 	}
-
 	return filtered
 }
 
 func ParseYear(dateStr string) int {
-	parts := strings.Split(dateStr, "-")
-	if len(parts) == 0 {
+	t, err := time.Parse("02-01-2006", dateStr)
+	if err != nil {
 		return 0
 	}
-	year, _ := strconv.Atoi(parts[len(parts)-1])
-	return year
+	return t.Year()
 }
 
-func FormatLocation(loc string) string {
-	res := strings.ReplaceAll(loc, "-", ", ")
-	res = strings.ReplaceAll(res, "_", " ")
-	return strings.Title(res)
-}
-
-func containsInt(slice []int, val int) bool {
+func contains(slice []int, val int) bool {
 	for _, item := range slice {
 		if item == val {
 			return true
@@ -66,14 +49,18 @@ func containsInt(slice []int, val int) bool {
 	return false
 }
 
-func matchLocations(bandLocs []string, filterLocs []string) bool {
-	for _, filter := range filterLocs {
-		filterLower := strings.ToLower(filter)
-		for _, loc := range bandLocs {
-			if strings.Contains(strings.ToLower(loc), filterLower) {
-				return true
+func matchLocations(bandLocs, filterLocs []string) bool {
+	for _, f := range filterLocs {
+		found := false
+		for _, bl := range bandLocs {
+			if strings.Contains(strings.ToLower(bl), strings.ToLower(f)) {
+				found = true
+				break
 			}
 		}
+		if !found {
+			return false
+		}
 	}
-	return false
+	return true
 }

@@ -2,114 +2,124 @@ package service
 
 import (
 	"fmt"
-	"html/template"
-	"log"
+	"strconv"
+	"strings"
 	"sync"
-	"time"
+	"sync/atomic"
 
 	"groupie-tracker/internal/api"
 	"groupie-tracker/internal/models"
 )
 
 type Refresher struct {
-	apiClient     api.DataFetcher
-	geocoder      api.Geocoder
-	updateTimeout time.Duration
-
-	bands []models.Band
-	mu    sync.RWMutex
-
-	templates      *template.Template
-	tmplPath       string
-	tmplMu         sync.RWMutex
-	lastTmplUpdate time.Time
+	fetcher  api.DataFetcher
+	geocoder api.Geocoder
+	bands    atomic.Value
+	ready    atomic.Bool
 }
 
-func NewRefresher(fetcher api.DataFetcher, geo api.Geocoder, timeoutMs int64, tmplPath string) *Refresher {
-	r := &Refresher{
-		apiClient:     fetcher,
-		geocoder:      geo,
-		updateTimeout: time.Duration(timeoutMs) * time.Millisecond,
-		tmplPath:      tmplPath,
-	}
-
-	if err := r.RefreshAll(); err != nil {
-		log.Printf("Initial data fetch failed: %v", err)
-	}
-
+func NewRefresher(f api.DataFetcher, g api.Geocoder) *Refresher {
+	r := &Refresher{fetcher: f, geocoder: g}
+	r.bands.Store([]*models.Band{})
+	r.ready.Store(false)
 	return r
 }
 
-func (r *Refresher) StartBackgroundUpdate() {
-	ticker := time.NewTicker(r.updateTimeout)
-	go func() {
-		for range ticker.C {
-			log.Println("Starting scheduled data update...")
-			if err := r.RefreshAll(); err != nil {
-				log.Printf("Scheduled update failed: %v", err)
-			}
-		}
-	}()
-}
-
 func (r *Refresher) RefreshAll() error {
-	newBands, err := r.apiClient.FetchAllData()
+	rawBands, err := r.fetcher.FetchAllData()
 	if err != nil {
 		return err
 	}
 
-	r.mu.Lock()
-	r.bands = newBands
-	r.mu.Unlock()
+	newBands := make([]*models.Band, len(rawBands))
+	for i := range rawBands {
+		newBands[i] = &rawBands[i]
+	}
 
-	go r.enrichWithCoordinates()
+	var wg sync.WaitGroup
+	sem := make(chan struct{}, 5)
 
+	for i := range newBands {
+		wg.Add(1)
+		go func(b *models.Band) {
+			defer wg.Done()
+			for _, loc := range b.Locations {
+				sem <- struct{}{}
+				coord, err := r.geocoder.GetCoordinates(loc)
+				<-sem
+				if err == nil {
+					b.AddCoordinate(loc, coord)
+				}
+			}
+		}(newBands[i])
+	}
+
+	wg.Wait()
+	r.bands.Store(newBands)
+	r.ready.Store(true)
 	return nil
 }
 
-func (r *Refresher) GetBands() []models.Band {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-	return r.bands
+func (r *Refresher) GetBands() []*models.Band {
+	return r.bands.Load().([]*models.Band)
 }
 
-func (r *Refresher) GetTemplates() (*template.Template, error) {
-	r.tmplMu.Lock()
-	defer r.tmplMu.Unlock()
-
-	if r.templates == nil || time.Since(r.lastTmplUpdate) > 5*time.Second {
-		tmpl, err := template.ParseGlob(r.tmplPath + "*.html")
-		if err != nil {
-			return nil, fmt.Errorf("failed to parse templates: %w", err)
+func (r *Refresher) GetBandByName(name string) (*models.Band, error) {
+	bands := r.GetBands()
+	for _, b := range bands {
+		if strings.EqualFold(b.Name, name) {
+			return b, nil
 		}
-		r.templates = tmpl
-		r.lastTmplUpdate = time.Now()
+	}
+	return nil, fmt.Errorf("band not found")
+}
+
+func (r *Refresher) GetBandByID(id int) (*models.Band, error) {
+	bands := r.GetBands()
+	for _, b := range bands {
+		if b.ID == id {
+			return b, nil
+		}
+	}
+	return &models.Band{}, fmt.Errorf("band ID %d not found", id)
+}
+
+func (r *Refresher) Search(query string) []models.SearchResult {
+	var results []models.SearchResult
+	query = strings.ToLower(strings.TrimSpace(query))
+	if query == "" {
+		return results
 	}
 
-	return r.templates, nil
-}
+	bands := r.GetBands()
+	for _, b := range bands {
+		if strings.Contains(strings.ToLower(b.Name), query) {
+			results = append(results, models.SearchResult{Value: b.Name, Type: "artist", ID: b.ID})
+		}
 
-func (r *Refresher) enrichWithCoordinates() {
-	r.mu.Lock()
-	bands := r.bands
-	r.mu.Unlock()
+		for _, m := range b.Members {
+			if strings.Contains(strings.ToLower(m), query) {
+				results = append(results, models.SearchResult{Value: m, Type: "member", ID: b.ID})
+			}
+		}
 
-	for i := range bands {
-		for _, loc := range bands[i].Locations {
-			if _, exists := bands[i].Coordinates[loc]; !exists {
-				coord, err := r.geocoder.GetCoordinates(loc)
-				if err != nil {
-					log.Printf("Geocoding failed for %s: %v", loc, err)
-					continue
-				}
+		if strings.Contains(strconv.Itoa(b.CreationDate), query) {
+			results = append(results, models.SearchResult{Value: strconv.Itoa(b.CreationDate), Type: "creation date", ID: b.ID})
+		}
 
-				r.mu.Lock()
-				if bands[i].Coordinates == nil {
-					bands[i].Coordinates = make(map[string]models.Coordinate)
-				}
-				bands[i].Coordinates[loc] = coord
-				r.mu.Unlock()
+		if strings.Contains(b.FirstAlbum, query) {
+			results = append(results, models.SearchResult{Value: b.FirstAlbum, Type: "first album", ID: b.ID})
+		}
+
+		for _, loc := range b.Locations {
+			if strings.Contains(strings.ToLower(loc), query) {
+				results = append(results, models.SearchResult{Value: loc, Type: "location", ID: b.ID})
 			}
 		}
 	}
+	return results
+}
+
+func (r *Refresher) IsReady() bool {
+	return r.ready.Load()
 }

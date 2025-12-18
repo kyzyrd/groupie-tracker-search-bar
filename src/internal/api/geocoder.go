@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -50,13 +51,17 @@ func (s *nominatimService) GetCoordinates(location string) (models.Coordinate, e
 	reqURL := fmt.Sprintf("https://nominatim.openstreetmap.org/search?q=%s&format=json&limit=1", url.QueryEscape(query))
 
 	req, _ := http.NewRequest("GET", reqURL, nil)
-	req.Header.Set("User-Agent", "GroupieTracker-Educational-Project")
+	req.Header.Set("User-Agent", "GroupieTracker-Educational-Project/1.0")
 
 	resp, err := s.client.Do(req)
 	if err != nil {
-		return models.Coordinate{}, err
+		return models.Coordinate{}, fmt.Errorf("network error: %w", err)
 	}
 	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return models.Coordinate{}, fmt.Errorf("api returned status: %d", resp.StatusCode)
+	}
 
 	var results []struct {
 		Lat string `json:"lat"`
@@ -64,16 +69,16 @@ func (s *nominatimService) GetCoordinates(location string) (models.Coordinate, e
 	}
 
 	if err := json.NewDecoder(resp.Body).Decode(&results); err != nil {
-		return models.Coordinate{}, err
+		return models.Coordinate{}, fmt.Errorf("json decode error: %w", err)
 	}
 
 	if len(results) == 0 {
-		return models.Coordinate{}, fmt.Errorf("no results for: %s", location)
+		return models.Coordinate{}, fmt.Errorf("no coordinates found for: %s", location)
 	}
 
 	newCoord := models.Coordinate{
-		Lat: s.parseFloat(results[0].Lat),
-		Lon: s.parseFloat(results[0].Lon),
+		Lat: strToFloat(results[0].Lat),
+		Lon: strToFloat(results[0].Lon),
 	}
 
 	s.mu.Lock()
@@ -108,24 +113,19 @@ func (s *nominatimService) SaveCache() error {
 }
 
 func (s *nominatimService) prepareQuery(location string) string {
-	aliases := map[string]string{
-		"usa": "USA",
-		"uk":  "United Kingdom",
-	}
-
 	processed := strings.ReplaceAll(location, "_", " ")
 	processed = strings.ReplaceAll(processed, "-", ", ")
 
-	for k, v := range aliases {
-		if strings.HasSuffix(processed, k) {
-			processed = strings.TrimSuffix(processed, k) + v
-		}
+	if strings.HasSuffix(processed, "usa") {
+		processed = strings.TrimSuffix(processed, "usa") + "USA"
 	}
 	return processed
 }
 
-func (s *nominatimService) parseFloat(val string) float64 {
-	var f float64
-	fmt.Sscanf(val, "%f", &f)
+func strToFloat(val string) float64 {
+	f, err := strconv.ParseFloat(val, 64)
+	if err != nil {
+		return 0.0
+	}
 	return f
 }

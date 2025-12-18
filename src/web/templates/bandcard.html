@@ -1,99 +1,49 @@
-<!DOCTYPE html>
-<html lang="en">
+{{define "title"}}{{.Name}}{{end}}
 
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="description"
-		content="Concert information for {{ .Name }} - View upcoming concert dates, locations, and band member details.">
+{{define "styles"}}
+<link rel="stylesheet" href="/static/css/bandcard.css">
+{{end}}
 
-	<meta property="og:title" content="{{ .Name }} - Concert Information">
-	<meta property="og:description"
-		content="View concert dates and locations for {{ .Name }}. Formed in {{ .CreationDate }}.">
-	<meta property="og:description" content="View concert dates and locations for {{ .Name }}. Formed in {{ .CreationDate }}.">
-	<meta property="og:image" content="{{ .Image }}">
-	<meta property="og:type" content="music.musician">
+{{define "content"}}
+<article class="band-profile">
+    <section class="hero-section">
+        <img src="{{.Image}}" alt="{{.Name}}" class="hero-img">
+        <h1 class="hero-title">{{.Name}}</h1>
+    </section>
 
-	<title>{{ .Name }} - Concert Information | Groupie Tracker</title>
+    <div class="detail-grid">
+        <aside class="sidebar">
+            <div class="info-card">
+                <h2>Band Members</h2>
+                <ul>{{range .Members}}<li>{{.}}</li>{{end}}</ul>
+            </div>
+            <div class="info-card">
+                <h2>History</h2>
+                <p><strong>Formed:</strong> {{.CreationDate}}</p>
+                <p><strong>First Album:</strong> {{.FirstAlbum}}</p>
+            </div>
+        </aside>
 
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="{{.BrowserSrc}}css/bandcard.css">
+        <section class="tour-data">
+            <h2>Concert Map</h2>
+            <div class="map-wrapper">
+                <a href="{{.GoogleMapsURL}}" target="_blank">
+                    <img src="{{.GoogleMapsURL}}" alt="Map" onerror="this.src='/static/img/map-placeholder.png'">
+                </a>
+            </div>
 
-</head>
-
-<body>
-	<main role="main" aria-label="Band information page for {{ .Name }}">
-        
-       <header>
-    <div class="logo">GROUPIE-TRACKER</div>
-    <div class="search-container">
-        <input type="text" id="search-input" placeholder="Search..." autocomplete="off">
-        <div id="search-results" class="search-results"></div>
+            <h2>Tour Dates</h2>
+            <div class="tour-list">
+                {{range $loc, $dates := .DatesLocations}}
+                <div class="tour-row">
+                    <span class="location">{{$loc}}</span>
+                    <div class="dates">
+                        {{range $dates}}<span>{{.}}</span>{{end}}
+                    </div>
+                </div>
+                {{end}}
+            </div>
+        </section>
     </div>
-    <button onclick="location.href='/'" class="go-home">Home</button>
-</header>
-
-		<div class="group-container">
-			<aside class="left-panel" aria-label="Band details">
-				<div class="group-image">
-					<img src="{{ .Image }}" alt="Photo of {{ .Name }}" loading="lazy">
-					<h1 class="group-name">{{ .Name }}</h1>
-				</div>
-
-				<div class="group-details">
-					<section class="info-item" aria-labelledby="members-heading">
-						<h2 id="members-heading">Members</h2>
-						<ul aria-label="Band members list">
-							{{ range .Members }}
-							<li>{{ . }}</li>
-							{{ end }}
-						</ul>
-					</section>
-
-					<section class="info-item" aria-labelledby="formed-heading">
-						<h2 id="formed-heading">Formed</h2>
-						<p>{{ .CreationDate }}</p>
-					</section>
-
-					<section class="info-item" aria-labelledby="album-heading">
-						<h2 id="album-heading">First Album</h2>
-						<p>{{ .FirstAlbum }}</p>
-					</section>
-				</div>
-			</aside>
-
-			<div class="right-panel" role="region" aria-label="Concert information">
-				<section aria-labelledby="map-heading">
-					<h2 id="map-heading">Concert Map</h2>
-					<div class="map-container">
-						<a href="{{ .GoogleMapsURL }}" target="_blank" rel="noopener noreferrer">
-							<img src="{{ .GoogleMapsURL }}" alt="Map of concert locations" class="static-map-image"
-								onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
-							<div class="map-placeholder" style="display: none;">
-								<span>📍 Click to view map</span>
-							</div>
-						</a>
-					</div>
-				</section>
-
-				<section aria-labelledby="concerts-heading">
-					<h2 id="concerts-heading">Concerts by Location</h2>
-					<div class="concerts-grid" role="list">
-						{{ range $loc, $dates := .DatesLocations }}
-						<article class="concert-card" data-location="{{ $loc }}" role="listitem">
-							<h3>{{ $loc }}</h3>
-							{{ range $dates }}
-							<p><time datetime="{{ . }}">{{ . }}</time></p>
-							{{ end }}
-						</article>
-						{{ end }}
-					</div>
-				</section>
-			</div>
-		</div>
-	</main>
-</body>
-
-</html>
+</article>
+{{end}}

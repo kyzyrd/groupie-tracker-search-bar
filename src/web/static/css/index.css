@@ -1,198 +1,53 @@
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-    width: 12px;
-}
-
-::-webkit-scrollbar-track {
-    background: #000;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #4f4f4f;
-    border-radius: 6px;
-    border: 3px solid #000;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: #b3b3b3;
-}
-
-body {
-    margin: 0;
-    font-family: 'Poppins', sans-serif;
-    background-color: #000; /* Deep black background */
-    color: #fff;
-}
-
-header {
-    background-color: #000;
-    padding: 16px 32px;
+/* FILTER SECTION */
+.filters-toggle-container {
+    padding: 20px 32px;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: sticky;
-    top: 0;
-    z-index: 100;
+    justify-content: flex-end;
 }
-
-.logo {
-    color: #1DB954; /* Spotify Green */
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -1px;
-}
-
-/* Search Bar Styles */
-#search-input {
-    width: 350px;
-    padding: 12px 24px;
-    border-radius: 500px; /* Fully rounded search */
-    border: none;
-    background-color: #242424;
-    color: #fff;
-    font-size: 14px;
-}
-
-#search-input:focus {
-    background-color: #2a2a2a;
-    outline: 2px solid #fff;
-}
-
-/* Main Content Box */
-.content-box {
-    background: linear-gradient(to bottom, #121212 0%, #121212 100%);
-    border-radius: 8px;
-    margin: 8px;
-    padding: 24px;
-    min-height: 80vh;
-}
-
-/* Filter Buttons */
-.toggle-filters-btn {
-    background: #242424;
-    color: #b3b3b3;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 32px;
-    font-weight: 700;
-    transition: transform 0.2s, color 0.2s;
-}
-
-.toggle-filters-btn:hover {
-    color: #fff;
-    transform: scale(1.04);
-}
-
-.apply-btn-small {
-    background: #1DB954;
-    color: #000;
-    border-radius: 500px;
-    font-weight: 700;
-    padding: 12px 32px;
-    border: none;
-}
-
-/* Accessibility: High Contrast for Secondary Text */
-.toggle-filters-btn, 
-.data-status {
-    color: #d1d1d1 !important; /* Brighter for WCAG AA compliance */
-}
-
-.search-type {
-    color: #e0e0e0; /* Improved visibility for sub-text */
-}
-
-/* Clear Focus States for Keyboard Users */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-.card:focus-visible {
-    outline: 2px solid #1DB954;
-    outline-offset: 4px;
-}
-
-.card:focus-within {
-    background: #282828; /* Highlight card when inner link is focused */
-}
-
-/* Add these styles to your CSS file */
 
 .filter-section {
-    background: #181818;
-    border-bottom: 1px solid #282828;
-    transition: max-height 0.3s ease-out, padding 0.3s ease;
+    background: var(--bg-dark);
+    padding: 0 32px;
+    max-height: 1000px;
     overflow: hidden;
-    padding: 20px 32px;
+    transition: max-height 0.5s ease-in-out, padding 0.5s;
 }
 
 .filter-section.collapsed {
     max-height: 0;
-    padding-top: 0;
-    padding-bottom: 0;
+    padding: 0 32px;
 }
 
-.filter-row-container {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-end;
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 30px;
-    flex-wrap: wrap; /* Allows wrapping on smaller screens */
+    padding: 24px 0;
 }
 
-.filter-item {
-    flex: 1; /* Distributes space evenly */
-    min-width: 200px; /* Prevents items from getting too squashed */
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+/* SLIDER UI */
+.range-slider {
+    position: relative;
+    height: 5px;
+    background: #444;
+    border-radius: 5px;
+    margin: 20px 0;
 }
 
-.filter-item label {
-    font-size: 13px;
-    font-weight: 700;
-    color: #b3b3b3;
-}
-
-.filter-item-actions {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    padding-bottom: 5px; /* Aligns with the bottom of other inputs */
-}
-
-/* Adjusting the dropdown and sliders for the horizontal row */
-.locations-dropdown {
-    background: #242424;
-    color: #fff;
-    border: 1px solid transparent;
-    padding: 8px 12px;
-    border-radius: 4px;
+.range-slider input {
+    position: absolute;
     width: 100%;
+    background: none;
+    pointer-events: none;
+    appearance: none;
 }
 
-.checkbox-row-compact {
-    display: flex;
-    gap: 4px;
-}
-
-.apply-btn-small {
-    background: #1DB954;
-    color: #000;
-    padding: 10px 24px;
-    font-size: 14px;
-    border-radius: 500px;
-    font-weight: 700;
+.range-slider input::-webkit-slider-thumb {
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: var(--brand-orange);
+    pointer-events: auto;
+    appearance: none;
     cursor: pointer;
-}
-
-.reset-link {
-    color: #b3b3b3;
-    font-size: 12px;
-    text-decoration: none;
-    font-weight: 600;
-}
-
-.reset-link:hover {
-    color: #fff;
-    text-decoration: underline;
 }

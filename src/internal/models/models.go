@@ -1,5 +1,7 @@
 package models
 
+import "sync"
+
 type Band struct {
 	ID             int                   `json:"id"`
 	Image          string                `json:"image"`
@@ -11,6 +13,17 @@ type Band struct {
 	ConcertDates   []string              `json:"concertDates"`
 	DatesLocations map[string][]string   `json:"datesLocations"`
 	Coordinates    map[string]Coordinate `json:"coordinates"`
+	mu             sync.RWMutex
+}
+
+// AddCoordinate provides thread-safe access to the coordinates map.
+func (b *Band) AddCoordinate(loc string, coord Coordinate) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.Coordinates == nil {
+		b.Coordinates = make(map[string]Coordinate)
+	}
+	b.Coordinates[loc] = coord
 }
 
 type Coordinate struct {
@@ -21,19 +34,26 @@ type Coordinate struct {
 type FilterState struct {
 	CreationDateMin int
 	CreationDateMax int
-	FirstAlbumMin   int
-	FirstAlbumMax   int
+	Min             int
+	Max             int
 	Members         []int
 	Locations       []string
 }
 
+// internal/models/models.go
+type SearchResult struct {
+	Value string `json:"value"` 
+	Type  string `json:"type"`
+	ID    int    `json:"id"`
+}
+
 type PageData struct {
-	Bands           []Band
-	Locations       []string
+	Bands           []*Band
+	Filters         FilterState
+	StaticPrefix    string
+	IsBandPage      bool
+	DataStatus      string
 	MinCreationDate int
 	MaxCreationDate int
-	MinAlbumDate    int
-	MaxAlbumDate    int
-	Filters         FilterState
-	BrowserSrc      string
+	MemberOptions   []int
 }

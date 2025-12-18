@@ -1,13 +1,14 @@
 {
-    "ip": "127.0.0.1",
     "port": 8080,
     "staticPath": "./web/static",
     "templatePath": "./web/templates/",
     "browserSrc": "/static/",
     "updateTimeout": 3600000,
     "cachePath": "./data/cache.json",
-    "artists_api": "https://groupietrackers.herokuapp.com/api/artists",
-    "locations_api": "https://groupietrackers.herokuapp.com/api/locations",
-    "dates_api": "https://groupietrackers.herokuapp.com/api/dates",
-    "relation_api": "https://groupietrackers.herokuapp.com/api/relation"
+    "api_urls": {
+        "artists": "https://groupietrackers.herokuapp.com/api/artists",
+        "locations": "https://groupietrackers.herokuapp.com/api/locations",
+        "dates": "https://groupietrackers.herokuapp.com/api/dates",
+        "relation": "https://groupietrackers.herokuapp.com/api/relation"
+    }
 }
