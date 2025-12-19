@@ -11,7 +11,7 @@ import (
 )
 
 type DataFetcher interface {
-	FetchAllData() ([]models.Band, error)
+	FetchAllData() ([]*models.Band, error)
 }
 
 type APIConfig struct {
@@ -35,7 +35,7 @@ func NewClient(urls APIConfig) DataFetcher {
 	}
 }
 
-func (c *groupieClient) FetchAllData() ([]models.Band, error) {
+func (c *groupieClient) FetchAllData() ([]*models.Band, error) {
 	var wg sync.WaitGroup
 	errChan := make(chan error, 4)
 
@@ -87,7 +87,7 @@ func (c *groupieClient) merge(
 	rawLocs []locationReq,
 	rawDates []dateReq,
 	rawRels []relationReq,
-) []models.Band {
+) []*models.Band {
 
 	locMap := make(map[int]locationReq)
 	for _, l := range rawLocs {
@@ -104,10 +104,10 @@ func (c *groupieClient) merge(
 		relMap[r.ID] = r
 	}
 
-	bands := make([]models.Band, 0, len(rawArtists))
+	bands := make([]*models.Band, 0, len(rawArtists))
 
 	for _, a := range rawArtists {
-		band := models.Band{
+		band := &models.Band{
 			ID:           a.ID,
 			Image:        a.Image,
 			Name:         a.Name,

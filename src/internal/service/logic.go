@@ -11,9 +11,18 @@ func FormatLocation(s string) string {
 	r := strings.NewReplacer("_", " ", "-", ", ")
 	s = r.Replace(s)
 
+	acronyms := map[string]bool{
+		"usa": true,
+		"uk":  true,
+		"uae": true,
+	}
+
 	words := strings.Fields(s)
 	for i, w := range words {
-		if len(w) > 0 {
+		lowerW := strings.ToLower(w)
+		if acronyms[lowerW] {
+			words[i] = strings.ToUpper(w)
+		} else if len(w) > 0 {
 			words[i] = strings.ToUpper(string(w[0])) + strings.ToLower(w[1:])
 		}
 	}

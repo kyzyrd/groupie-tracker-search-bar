@@ -26,14 +26,9 @@ func NewRefresher(f api.DataFetcher, g api.Geocoder) *Refresher {
 }
 
 func (r *Refresher) RefreshAll() error {
-	rawBands, err := r.fetcher.FetchAllData()
+	newBands, err := r.fetcher.FetchAllData()
 	if err != nil {
 		return err
-	}
-
-	newBands := make([]*models.Band, len(rawBands))
-	for i := range rawBands {
-		newBands[i] = &rawBands[i]
 	}
 
 	var wg sync.WaitGroup
@@ -113,7 +108,8 @@ func (r *Refresher) Search(query string) []models.SearchResult {
 
 		for _, loc := range b.Locations {
 			if strings.Contains(strings.ToLower(loc), query) {
-				results = append(results, models.SearchResult{Value: loc, Type: "location", ID: b.ID})
+				formattedLoc := FormatLocation(loc)
+				results = append(results, models.SearchResult{Value: formattedLoc, Type: "location", ID: b.ID})
 			}
 		}
 	}
