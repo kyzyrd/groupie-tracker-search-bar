@@ -109,7 +109,8 @@ func (r *Refresher) Search(query string) []models.SearchResult {
 		for _, loc := range b.Locations {
 			if strings.Contains(strings.ToLower(loc), query) {
 				formattedLoc := FormatLocation(loc)
-				results = append(results, models.SearchResult{Value: formattedLoc, Type: "location", ID: b.ID})
+				displayValue := fmt.Sprintf("%s (%s)", b.Name, formattedLoc)
+				results = append(results, models.SearchResult{Value: displayValue, Type: "location", ID: b.ID})
 			}
 		}
 	}
