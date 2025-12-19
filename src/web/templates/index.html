@@ -11,6 +11,7 @@
 
 <section id="filterSection" class="filter-section collapsed">
     <form action="/" method="GET" class="filter-grid panel-glass">
+
         <div class="filter-group">
             <label>Creation: <span id="creation-display"></span></label>
             <div class="range-slider" id="creation-slider">
@@ -51,6 +52,21 @@
                 </label>
                 {{end}}
             </div>
+        </div>
+
+        <div class="filter-group">
+            <label for="location-select">Concert Location</label>
+            <select name="locations" id="location-select" class="panel-glass">
+                <option value="">All Locations</option>
+                {{range .LocationOptions}}
+                    <option value="{{.}}" 
+                        {{if $.Filters.Locations}}
+                            {{if eq (index $.Filters.Locations 0) .}}selected{{end}}
+                        {{end}}>
+                        {{formatLoc .}}
+                    </option>
+                {{end}}
+            </select>
         </div>
 
         <div class="filter-actions">

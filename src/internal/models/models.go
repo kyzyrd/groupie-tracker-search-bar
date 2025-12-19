@@ -56,4 +56,5 @@ type PageData struct {
 	MinAlbumDate    int
 	MaxAlbumDate    int
 	MemberOptions   []int
+	LocationOptions []string
 }

@@ -26,14 +26,14 @@
         </aside>
 
         <section class="tour-data">
-            <h2>Concert Map</h2>
+            <!-- <h2>Concert Map</h2> -->
             <div class="map-wrapper panel-glass">
                 <a href="{{.MapURL}}" target="_blank">
                     <img src="{{.MapURL}}" alt="Map" onerror="this.src='/static/img/map-placeholder.png'">
                 </a>
             </div>
 
-            <h2>Tour Dates</h2>
+            <!-- <h2>Tour Dates</h2> -->
             <div class="tour-list panel-glass">
                 {{range $loc, $dates := .DatesLocations}}
                 <div class="tour-row">

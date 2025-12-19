@@ -3,7 +3,7 @@
 }
 
 .hero-section {
-    padding: 80px 32px;
+    padding: 45px 32px;
     display: flex;
     align-items: flex-end;
     gap: 32px;
@@ -25,8 +25,8 @@
 .detail-grid {
     display: grid;
     grid-template-columns: 320px 1fr;
-    gap: 48px;
-    padding: 40px 32px;
+    gap: 33px;
+    padding: 0px 32px 40px 32px;
 }
 
 .info-card {
@@ -39,9 +39,15 @@
 .info-card li { margin-bottom: 8px; color: var(--text-dim); }
 
 /* Tour Date Table Styling */
-.tour-list {
-    margin-top: 15px;
-    overflow: hidden;
+.tour-data {
+    display: flex;
+    gap: 32px;    
+    flex-wrap: wrap; 
+}
+
+.map-wrapper, .tour-list {
+    flex: 1;      
+    min-width: 300px; 
 }
 
 .tour-row {

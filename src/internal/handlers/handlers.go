@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -58,6 +59,20 @@ func (h *Handlers) Home(w http.ResponseWriter, r *http.Request) {
 	}
 
 	allBands := h.service.GetBands()
+
+	locationSet := make(map[string]bool)
+	for _, b := range allBands {
+		for _, loc := range b.Locations {
+			locationSet[loc] = true
+		}
+	}
+
+	var uniqueLocations []string
+	for loc := range locationSet {
+		uniqueLocations = append(uniqueLocations, loc)
+	}
+	sort.Strings(uniqueLocations)
+
 	minC, maxC, minA, maxA := h.service.GetFilterBounds()
 
 	filters := h.parseFilters(r, minC, maxC, minA, maxA)
@@ -72,6 +87,7 @@ func (h *Handlers) Home(w http.ResponseWriter, r *http.Request) {
 		MinAlbumDate:    minA,
 		MaxAlbumDate:    maxA,
 		MemberOptions:   []int{1, 2, 3, 4, 5, 6, 7, 8},
+		LocationOptions: uniqueLocations,
 	}
 
 	h.render(w, "home", data)
