@@ -16,7 +16,6 @@ type Band struct {
 	mu             sync.RWMutex
 }
 
-// AddCoordinate provides thread-safe access to the coordinates map.
 func (b *Band) AddCoordinate(loc string, coord Coordinate) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -40,9 +39,8 @@ type FilterState struct {
 	Locations       []string
 }
 
-// internal/models/models.go
 type SearchResult struct {
-	Value string `json:"value"` 
+	Value string `json:"value"`
 	Type  string `json:"type"`
 	ID    int    `json:"id"`
 }

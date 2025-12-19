@@ -1,5 +1,5 @@
 {{define "previewcard"}}
-<a href="/band/?bandName={{.Name | urlquery}}" class="card-link">
+<a href="/band?id={{ .ID }}" class="card-link">
     <div class="card">
         <img src="{{.Image}}" alt="{{.Name}}" loading="lazy">
         <div class="card-info">

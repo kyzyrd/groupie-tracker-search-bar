@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"html/template"
@@ -16,26 +17,31 @@ import (
 
 type Handlers struct {
 	service      *service.Refresher
-	tmpl         *template.Template
+	tmpl         map[string]*template.Template
 	staticPrefix string
 }
 
 func New(s *service.Refresher, tmplPath, staticPrefix string) *Handlers {
-	t := template.New("main")
+	layout := filepath.Join(tmplPath, "layout.html")
 
-	files, err := filepath.Glob(filepath.Join(tmplPath, "*.html"))
-	if err != nil {
-		log.Fatalf("Critical: failed to find templates: %v", err)
+	configs := map[string][]string{
+		"home":  {layout, filepath.Join(tmplPath, "index.html"), filepath.Join(tmplPath, "previewcard.html")},
+		"band":  {layout, filepath.Join(tmplPath, "bandcard.html")},
+		"error": {layout, filepath.Join(tmplPath, "error.html")},
 	}
 
-	t, err = t.ParseFiles(files...)
-	if err != nil {
-		log.Fatalf("Critical: failed to parse templates: %v", err)
+	parsed := make(map[string]*template.Template)
+	for name, files := range configs {
+		t, err := template.ParseFiles(files...)
+		if err != nil {
+			log.Fatalf("Failed to parse %s templates: %v", name, err)
+		}
+		parsed[name] = t
 	}
 
 	return &Handlers{
 		service:      s,
-		tmpl:         t,
+		tmpl:         parsed,
 		staticPrefix: staticPrefix,
 	}
 }
@@ -60,7 +66,7 @@ func (h *Handlers) Home(w http.ResponseWriter, r *http.Request) {
 		MemberOptions:   []int{1, 2, 3, 4, 5, 6, 7, 8},
 	}
 
-	h.render(w, "index.html", data)
+	h.render(w, "home", data)
 }
 
 func (h *Handlers) Card(w http.ResponseWriter, r *http.Request) {
@@ -79,17 +85,21 @@ func (h *Handlers) Card(w http.ResponseWriter, r *http.Request) {
 
 	data := struct {
 		*models.Band
-		IsBandPage   bool
-		StaticPrefix string
-		MapURL       string
+		IsBandPage      bool
+		StaticPrefix    string
+		MapURL          string
+		MinCreationDate int
+		MaxCreationDate int
 	}{
-		Band:         band,
-		IsBandPage:   true,
-		StaticPrefix: h.staticPrefix,
-		MapURL:       h.generateMapURL(band.Coordinates),
+		Band:            band,
+		IsBandPage:      true,
+		StaticPrefix:    h.staticPrefix,
+		MapURL:          h.generateMapURL(band.Coordinates),
+		MinCreationDate: 1950,
+		MaxCreationDate: 2025,
 	}
 
-	h.render(w, "bandcard.html", data)
+	h.render(w, "band", data)
 }
 
 func (h *Handlers) Search(w http.ResponseWriter, r *http.Request) {
@@ -102,14 +112,24 @@ func (h *Handlers) Search(w http.ResponseWriter, r *http.Request) {
 	h.json(w, results)
 }
 
-func (h *Handlers) render(w http.ResponseWriter, name string, data interface{}) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-
-	err := h.tmpl.ExecuteTemplate(w, "layout", data)
-	if err != nil {
-		log.Printf("Template execution error (%s): %v", name, err)
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+func (h *Handlers) render(w http.ResponseWriter, pageKey string, data interface{}) {
+	tmpl, ok := h.tmpl[pageKey]
+	if !ok {
+		log.Printf("Template key %s not found", pageKey)
+		h.Error(w, http.StatusInternalServerError, "Template Error")
+		return
 	}
+
+	var buf bytes.Buffer
+	err := tmpl.ExecuteTemplate(&buf, "layout", data)
+	if err != nil {
+		log.Printf("Template execution error (%s): %v", pageKey, err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	buf.WriteTo(w)
 }
 
 func (h *Handlers) Error(w http.ResponseWriter, code int, msg string) {
@@ -126,9 +146,7 @@ func (h *Handlers) Error(w http.ResponseWriter, code int, msg string) {
 		IsBandPage:   true,
 	}
 
-	if err := h.tmpl.ExecuteTemplate(w, "layout", errData); err != nil {
-		fmt.Fprintf(w, "Fatal Error %d: %s", code, msg)
-	}
+	h.render(w, "error", errData)
 }
 
 func (h *Handlers) json(w http.ResponseWriter, data interface{}) {
@@ -141,8 +159,8 @@ func (h *Handlers) json(w http.ResponseWriter, data interface{}) {
 func (h *Handlers) parseFilters(r *http.Request) models.FilterState {
 	q := r.URL.Query()
 
-	cMin := strToInt(q.Get("creation_min"), 1950)
-	cMax := strToInt(q.Get("creation_max"), 2025)
+	cMin := strToInt(q.Get("creation_min"), 1960)
+	cMax := strToInt(q.Get("creation_max"), 2018)
 
 	var members []int
 	for _, m := range q["members"] {

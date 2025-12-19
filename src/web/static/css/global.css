@@ -90,7 +90,7 @@ header.main-header {
 }
 .btn-primary:hover { transform: scale(1.05); }
 
-/* PREVIEW CARDS (Moved from previewcard.css) */
+/* PREVIEW CARDS */
 .card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -113,7 +113,7 @@ header.main-header {
     margin-bottom: 12px;
 }
 
-/* ERROR PAGE STYLES (YAGNI - No need for separate file) */
+/* ERROR PAGE STYLES */
 .error-container {
     height: 80vh;
     display: flex;

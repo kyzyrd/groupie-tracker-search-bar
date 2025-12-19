@@ -16,7 +16,6 @@ import (
 	"groupie-tracker/internal/service"
 )
 
-// Config reflects the structure of your config.json
 type Config struct {
 	Port          int           `json:"port"`
 	StaticDir     string        `json:"staticPath"`
