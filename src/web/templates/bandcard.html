@@ -36,9 +36,10 @@
             <div class="tour-list">
                 {{range $loc, $dates := .DatesLocations}}
                 <div class="tour-row">
-                    <span class="location">{{$loc}}</span>
+                    <span class="location">{{formatLoc $loc}}</span>
+                    
                     <div class="dates">
-                        {{range $dates}}<span>{{.}}</span>{{end}}
+                        <span>{{join $dates ", "}}</span>
                     </div>
                 </div>
                 {{end}}

@@ -24,6 +24,11 @@ type Handlers struct {
 func New(s *service.Refresher, tmplPath, staticPrefix string) *Handlers {
 	layout := filepath.Join(tmplPath, "layout.html")
 
+	funcMap := template.FuncMap{
+		"formatLoc": service.FormatLocation,
+		"join":      strings.Join,
+	}
+
 	configs := map[string][]string{
 		"home":  {layout, filepath.Join(tmplPath, "index.html"), filepath.Join(tmplPath, "previewcard.html")},
 		"band":  {layout, filepath.Join(tmplPath, "bandcard.html")},
@@ -32,7 +37,7 @@ func New(s *service.Refresher, tmplPath, staticPrefix string) *Handlers {
 
 	parsed := make(map[string]*template.Template)
 	for name, files := range configs {
-		t, err := template.ParseFiles(files...)
+		t, err := template.New(filepath.Base(files[0])).Funcs(funcMap).ParseFiles(files...)
 		if err != nil {
 			log.Fatalf("Failed to parse %s templates: %v", name, err)
 		}
@@ -52,17 +57,20 @@ func (h *Handlers) Home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	filters := h.parseFilters(r)
 	allBands := h.service.GetBands()
+	minC, maxC, minA, maxA := h.service.GetFilterBounds()
+
+	filters := h.parseFilters(r, minC, maxC, minA, maxA)
 
 	data := models.PageData{
 		Bands:           service.ApplyFilters(allBands, filters),
 		Filters:         filters,
 		StaticPrefix:    h.staticPrefix,
 		IsBandPage:      false,
-		DataStatus:      "ok",
-		MinCreationDate: 1950,
-		MaxCreationDate: 2025,
+		MinCreationDate: minC,
+		MaxCreationDate: maxC,
+		MinAlbumDate:    minA,
+		MaxAlbumDate:    maxA,
 		MemberOptions:   []int{1, 2, 3, 4, 5, 6, 7, 8},
 	}
 
@@ -85,18 +93,14 @@ func (h *Handlers) Card(w http.ResponseWriter, r *http.Request) {
 
 	data := struct {
 		*models.Band
-		IsBandPage      bool
-		StaticPrefix    string
-		MapURL          string
-		MinCreationDate int
-		MaxCreationDate int
+		IsBandPage   bool
+		StaticPrefix string
+		MapURL       string
 	}{
-		Band:            band,
-		IsBandPage:      true,
-		StaticPrefix:    h.staticPrefix,
-		MapURL:          h.generateMapURL(band.Coordinates),
-		MinCreationDate: 1950,
-		MaxCreationDate: 2025,
+		Band:         band,
+		IsBandPage:   true,
+		StaticPrefix: h.staticPrefix,
+		MapURL:       h.generateMapURL(band.Coordinates),
 	}
 
 	h.render(w, "band", data)
@@ -156,27 +160,27 @@ func (h *Handlers) json(w http.ResponseWriter, data interface{}) {
 	}
 }
 
-func (h *Handlers) parseFilters(r *http.Request) models.FilterState {
+func (h *Handlers) parseFilters(r *http.Request, dMinC, dMaxC, dMinA, dMaxA int) models.FilterState {
 	q := r.URL.Query()
 
-	cMin := strToInt(q.Get("creation_min"), 1960)
-	cMax := strToInt(q.Get("creation_max"), 2018)
+	return models.FilterState{
+		CreationDateMin: strToInt(q.Get("creation_min"), dMinC),
+		CreationDateMax: strToInt(q.Get("creation_max"), dMaxC),
+		AlbumDateMin:    strToInt(q.Get("album_min"), dMinA),
+		AlbumDateMax:    strToInt(q.Get("album_max"), dMaxA),
+		Members:         h.parseMemberFilters(q["members"]),
+		Locations:       q["locations"],
+	}
+}
 
+func (h *Handlers) parseMemberFilters(memberStrings []string) []int {
 	var members []int
-	for _, m := range q["members"] {
+	for _, m := range memberStrings {
 		if val, err := strconv.Atoi(m); err == nil {
 			members = append(members, val)
 		}
 	}
-
-	return models.FilterState{
-		CreationDateMin: cMin,
-		CreationDateMax: cMax,
-		Min:             cMin,
-		Max:             cMax,
-		Members:         members,
-		Locations:       q["locations"],
-	}
+	return members
 }
 
 func (h *Handlers) generateMapURL(coords map[string]models.Coordinate) string {

@@ -15,12 +15,31 @@
             <label>Creation: <span id="creation-display"></span></label>
             <div class="range-slider" id="creation-slider">
                 <div class="range-track"></div>
-                <input type="range" class="range-min" min="{{.MinCreationDate}}" max="{{.MaxCreationDate}}" value="{{.Filters.Min}}">
-                <input type="range" class="range-max" min="{{.MinCreationDate}}" max="{{.MaxCreationDate}}" value="{{.Filters.Max}}">
+                <input type="range" class="range-min" 
+                       min="{{.MinCreationDate}}" max="{{.MaxCreationDate}}" 
+                       value="{{.Filters.CreationDateMin}}">
+                <input type="range" class="range-max" 
+                       min="{{.MinCreationDate}}" max="{{.MaxCreationDate}}" 
+                       value="{{.Filters.CreationDateMax}}">
             </div>
-            <input type="hidden" name="creation_min" id="input-creation-min">
-            <input type="hidden" name="creation_max" id="input-creation-max">
+            <input type="hidden" name="creation_min" id="input-creation-min" value="{{.Filters.CreationDateMin}}">
+            <input type="hidden" name="creation_max" id="input-creation-max" value="{{.Filters.CreationDateMax}}">
         </div>
+
+        <div class="filter-col">
+            <label>First Album: <span id="album-display" class="slider-val"></span></label>
+            <div class="range-slider" id="album-slider">
+                <div class="range-track"></div>
+                <input type="range" class="range-min" 
+                       min="{{.MinAlbumDate}}" max="{{.MaxAlbumDate}}" 
+                       value="{{.Filters.AlbumDateMin}}">
+                <input type="range" class="range-max" 
+                       min="{{.MinAlbumDate}}" max="{{.MaxAlbumDate}}" 
+                       value="{{.Filters.AlbumDateMax}}">
+            </div>
+            <input type="hidden" name="album_min" id="input-album-min" value="{{.Filters.AlbumDateMin}}">
+            <input type="hidden" name="album_max" id="input-album-max" value="{{.Filters.AlbumDateMax}}">
+        </div>        
 
         <div class="filter-group">
             <label>Members</label>

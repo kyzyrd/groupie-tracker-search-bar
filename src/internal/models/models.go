@@ -33,8 +33,8 @@ type Coordinate struct {
 type FilterState struct {
 	CreationDateMin int
 	CreationDateMax int
-	Min             int
-	Max             int
+	AlbumDateMin    int
+	AlbumDateMax    int
 	Members         []int
 	Locations       []string
 }
@@ -53,5 +53,7 @@ type PageData struct {
 	DataStatus      string
 	MinCreationDate int
 	MaxCreationDate int
+	MinAlbumDate    int
+	MaxAlbumDate    int
 	MemberOptions   []int
 }
