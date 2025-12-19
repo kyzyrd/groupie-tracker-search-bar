@@ -13,11 +13,12 @@
 
     <div class="detail-grid">
         <aside class="sidebar">
-            <div class="info-card">
+            <div class="info-card panel-glass">
                 <h2>Band Members</h2>
                 <ul>{{range .Members}}<li>{{.}}</li>{{end}}</ul>
             </div>
-            <div class="info-card">
+            
+            <div class="info-card panel-glass">
                 <h2>History</h2>
                 <p><strong>Formed:</strong> {{.CreationDate}}</p>
                 <p><strong>First Album:</strong> {{.FirstAlbum}}</p>
@@ -26,21 +27,18 @@
 
         <section class="tour-data">
             <h2>Concert Map</h2>
-            <div class="map-wrapper">
+            <div class="map-wrapper panel-glass">
                 <a href="{{.MapURL}}" target="_blank">
                     <img src="{{.MapURL}}" alt="Map" onerror="this.src='/static/img/map-placeholder.png'">
                 </a>
             </div>
 
             <h2>Tour Dates</h2>
-            <div class="tour-list">
+            <div class="tour-list panel-glass">
                 {{range $loc, $dates := .DatesLocations}}
                 <div class="tour-row">
                     <span class="location">{{formatLoc $loc}}</span>
-                    
-                    <div class="dates">
-                        <span>{{join $dates ", "}}</span>
-                    </div>
+                    <span class="dates-list">{{join $dates ", "}}</span>
                 </div>
                 {{end}}
             </div>

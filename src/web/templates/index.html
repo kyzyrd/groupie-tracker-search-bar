@@ -10,7 +10,7 @@
 </section>
 
 <section id="filterSection" class="filter-section collapsed">
-    <form action="/" method="GET" class="filter-grid">
+    <form action="/" method="GET" class="filter-grid panel-glass">
         <div class="filter-group">
             <label>Creation: <span id="creation-display"></span></label>
             <div class="range-slider" id="creation-slider">
@@ -26,8 +26,8 @@
             <input type="hidden" name="creation_max" id="input-creation-max" value="{{.Filters.CreationDateMax}}">
         </div>
 
-        <div class="filter-col">
-            <label>First Album: <span id="album-display" class="slider-val"></span></label>
+        <div class="filter-group">
+            <label>First Album: <span id="album-display"></span></label>
             <div class="range-slider" id="album-slider">
                 <div class="range-track"></div>
                 <input type="range" class="range-min" 
@@ -42,7 +42,7 @@
         </div>        
 
         <div class="filter-group">
-            <label>Members</label>
+            <label>Number of Members</label>
             <div class="checkbox-group">
                 {{range $val := .MemberOptions}}
                 <label class="chip">
@@ -54,8 +54,8 @@
         </div>
 
         <div class="filter-actions">
-            <button type="submit" class="btn-primary">Apply</button>
-            <a href="/" class="btn-link">Reset</a>
+            <button type="submit" class="btn-primary">Apply Filters</button>
+            <a href="/" class="btn-secondary" style="text-align: center;">Reset</a>
         </div>
     </form>
 </section>

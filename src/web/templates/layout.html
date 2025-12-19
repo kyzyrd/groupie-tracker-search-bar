@@ -15,15 +15,25 @@
 </head>
 <body>
     <header class="main-header">
-        <a href="/" class="logo">GROUPIE-TRACKER</a>
-        <div class="search-container">
-            <input type="text" id="search-input" placeholder="Search bands, members, locations..." autocomplete="off">
-            <div id="search-results" class="search-results"></div>
+        <div class="header-left">
+            <a href="/" class="logo">GROUPIE-TRACKER</a>
         </div>
-        {{if .IsBandPage}}<button onclick="location.href='/'" class="btn-primary">Home</button>{{end}}
+
+        <div class="header-center">
+            <div class="search-container">
+                <input type="text" id="search-input" placeholder="Search bands, members, locations..." autocomplete="off">
+                <div id="search-results" class="search-results panel-glass"></div>
+            </div>
+        </div>
+
+        <div class="header-right">
+            {{if .IsBandPage}}
+                <a href="/" class="btn-primary">Home</a>
+            {{end}}
+        </div>
     </header>
 
-    <main role="main">
+    <main id="main-content" role="main">
         {{template "content" .}}
     </main>
 
