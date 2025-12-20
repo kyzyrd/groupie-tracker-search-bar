@@ -31,7 +31,7 @@ type Config struct {
 //--------------------------------------------------------------------------------------|
 
 func main() {
-	cfg, err := loadConfig("config.json")
+	cfg, err := loadConfig("configs/config.json")
 	if err != nil {
 		log.Fatalf("Critical: failed to load config: %v", err)
 	}

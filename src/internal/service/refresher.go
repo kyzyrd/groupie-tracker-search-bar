@@ -2,11 +2,11 @@ package service
 
 import (
 	"fmt"
+	"log"
 	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
-	"time"
 
 	"groupie-tracker/internal/api"
 	"groupie-tracker/internal/filters"
@@ -44,27 +44,31 @@ func (r *Refresher) RefreshAll() error {
 	}
 
 	var wg sync.WaitGroup
-	ticker := time.NewTicker(1100 * time.Millisecond)
-	defer ticker.Stop()
+	sem := make(chan struct{}, 5)
 
 	for i := range newBands {
-		for _, loc := range newBands[i].Locations {
-			<-ticker.C
-			wg.Add(1)
-			go func(b *models.Band, l string) {
-				defer wg.Done()
-				coord, err := r.geocoder.GetCoordinates(l)
+		wg.Add(1)
+		go func(b *models.Band) {
+			defer wg.Done()
+			for _, loc := range b.Locations {
+				sem <- struct{}{}
+				coord, err := r.geocoder.GetCoordinates(loc)
+				<-sem
 				if err == nil {
-					b.AddCoordinate(l, coord)
+					b.AddCoordinate(loc, coord)
 				}
-			}(newBands[i], loc)
-		}
+			}
+		}(newBands[i])
 	}
+
 	wg.Wait()
 
 	r.bands.Store(newBands)
 	r.index.Store(r.buildIndex(newBands))
 	r.bounds.Store(r.ComputeBounds(newBands))
+	r.ready.Store(true)
+
+	log.Println("Internal structures updated.")
 
 	return nil
 }
@@ -142,6 +146,10 @@ func (r *Refresher) GetBandByID(id int) (*models.Band, error) {
 
 func (r *Refresher) Search(query string) []models.SearchResult {
 	query = strings.ToLower(strings.TrimSpace(query))
+	if query == "" {
+		return []models.SearchResult{}
+	}
+
 	val := r.index.Load()
 	if val == nil {
 		return []models.SearchResult{}
