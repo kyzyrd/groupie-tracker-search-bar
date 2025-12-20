@@ -1,11 +1,14 @@
 package service
 
 import (
+	"sort"
 	"strings"
 	"time"
 
 	"groupie-tracker/internal/models"
 )
+
+//--------------------------------------------------------------------------------------|
 
 func FormatLocation(s string) string {
 	r := strings.NewReplacer("_", " ", "-", ", ")
@@ -29,38 +32,7 @@ func FormatLocation(s string) string {
 	return strings.Join(words, " ")
 }
 
-func (r *Refresher) GetFilterBounds() (minC, maxC, minA, maxA int) {
-	bands := r.GetBands()
-
-	currentYear := time.Now().Year()
-	if len(bands) == 0 {
-		return 1900, currentYear, 1900, currentYear
-	}
-
-	firstAlbumYear := parseYear(bands[0].FirstAlbum)
-	minC, maxC = bands[0].CreationDate, bands[0].CreationDate
-	minA, maxA = firstAlbumYear, firstAlbumYear
-
-	for _, b := range bands {
-		if b.CreationDate < minC {
-			minC = b.CreationDate
-		}
-		if b.CreationDate > maxC {
-			maxC = b.CreationDate
-		}
-
-		albumYear := parseYear(b.FirstAlbum)
-		if albumYear > 0 {
-			if albumYear < minA || minA == 0 {
-				minA = albumYear
-			}
-			if albumYear > maxA {
-				maxA = albumYear
-			}
-		}
-	}
-	return
-}
+//--------------------------------------------------------------------------------------|
 
 func ApplyFilters(bands []*models.Band, f models.FilterState) []*models.Band {
 	var filtered []*models.Band
@@ -87,13 +59,19 @@ func ApplyFilters(bands []*models.Band, f models.FilterState) []*models.Band {
 	return filtered
 }
 
+//--------------------------------------------------------------------------------------|
+
 func parseYear(dateStr string) int {
-	t, err := time.Parse("02-01-2006", dateStr)
-	if err != nil {
-		return 0
+	formats := []string{"02-01-2006", "2006-01-02", "02.01.2006"}
+	for _, f := range formats {
+		if t, err := time.Parse(f, dateStr); err == nil {
+			return t.Year()
+		}
 	}
-	return t.Year()
+	return 0
 }
+
+//--------------------------------------------------------------------------------------|
 
 func contains(slice []int, val int) bool {
 	for _, item := range slice {
@@ -103,6 +81,8 @@ func contains(slice []int, val int) bool {
 	}
 	return false
 }
+
+//--------------------------------------------------------------------------------------|
 
 func matchLocations(bandLocs, filterLocs []string) bool {
 	for _, f := range filterLocs {
@@ -118,4 +98,61 @@ func matchLocations(bandLocs, filterLocs []string) bool {
 		}
 	}
 	return true
+}
+
+//--------------------------------------------------------------------------------------|
+
+func (r *Refresher) ComputeBounds(bands []*models.Band) models.PageData {
+	if len(bands) == 0 {
+		return models.PageData{}
+	}
+
+	locMap := make(map[string]bool)
+	maxMem := 0
+	minC, maxC := bands[0].CreationDate, bands[0].CreationDate
+	minA, maxA := parseYear(bands[0].FirstAlbum), parseYear(bands[0].FirstAlbum)
+
+	for _, b := range bands {
+		if b.CreationDate < minC {
+			minC = b.CreationDate
+		}
+		if b.CreationDate > maxC {
+			maxC = b.CreationDate
+		}
+
+		aYear := parseYear(b.FirstAlbum)
+		if aYear > 0 {
+			if aYear < minA || minA == 0 {
+				minA = aYear
+			}
+			if aYear > maxA {
+				maxA = aYear
+			}
+		}
+
+		if len(b.Members) > maxMem {
+			maxMem = len(b.Members)
+		}
+		for _, loc := range b.Locations {
+			locMap[loc] = true
+		}
+	}
+
+	mOpts := make([]int, maxMem)
+	for i := 0; i < maxMem; i++ {
+		mOpts[i] = i + 1
+	}
+
+	locOpts := make([]string, 0, len(locMap))
+	for loc := range locMap {
+		locOpts = append(locOpts, loc)
+	}
+	sort.Strings(locOpts)
+
+	return models.PageData{
+		MinCreationDate: minC, MaxCreationDate: maxC,
+		MinAlbumDate: minA, MaxAlbumDate: maxA,
+		MemberOptions:   mOpts,
+		LocationOptions: locOpts,
+	}
 }

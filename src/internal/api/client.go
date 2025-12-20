@@ -10,6 +10,8 @@ import (
 	"groupie-tracker/internal/models"
 )
 
+//--------------------------------------------------------------------------------------|
+
 type DataFetcher interface {
 	FetchAllData() ([]*models.Band, error)
 }
@@ -26,6 +28,8 @@ type groupieClient struct {
 	httpClient *http.Client
 }
 
+//--------------------------------------------------------------------------------------|
+
 func NewClient(urls APIConfig) DataFetcher {
 	return &groupieClient{
 		urls: urls,
@@ -34,6 +38,8 @@ func NewClient(urls APIConfig) DataFetcher {
 		},
 	}
 }
+
+//--------------------------------------------------------------------------------------|
 
 func (c *groupieClient) FetchAllData() ([]*models.Band, error) {
 	var wg sync.WaitGroup
@@ -68,6 +74,8 @@ func (c *groupieClient) FetchAllData() ([]*models.Band, error) {
 	return c.merge(artists, locations.Index, dates.Index, relations.Index), nil
 }
 
+//--------------------------------------------------------------------------------------|
+
 func (c *groupieClient) getJSON(url string, target interface{}) error {
 	resp, err := c.httpClient.Get(url)
 	if err != nil {
@@ -81,6 +89,8 @@ func (c *groupieClient) getJSON(url string, target interface{}) error {
 
 	return json.NewDecoder(resp.Body).Decode(target)
 }
+
+//--------------------------------------------------------------------------------------|
 
 func (c *groupieClient) merge(
 	rawArtists []artistReq,
@@ -132,6 +142,8 @@ func (c *groupieClient) merge(
 
 	return bands
 }
+
+//--------------------------------------------------------------------------------------|
 
 type artistReq struct {
 	ID           int      `json:"id"`

@@ -11,19 +11,25 @@ import (
 	"groupie-tracker/internal/models"
 )
 
+//--------------------------------------------------------------------------------------|
+
 type Refresher struct {
 	fetcher  api.DataFetcher
 	geocoder api.Geocoder
 	bands    atomic.Value
-	ready    atomic.Bool
+	index    atomic.Value
+	bounds   atomic.Value
 }
+
+//--------------------------------------------------------------------------------------|
 
 func NewRefresher(f api.DataFetcher, g api.Geocoder) *Refresher {
 	r := &Refresher{fetcher: f, geocoder: g}
 	r.bands.Store([]*models.Band{})
-	r.ready.Store(false)
 	return r
 }
+
+//--------------------------------------------------------------------------------------|
 
 func (r *Refresher) RefreshAll() error {
 	newBands, err := r.fetcher.FetchAllData()
@@ -32,32 +38,69 @@ func (r *Refresher) RefreshAll() error {
 	}
 
 	var wg sync.WaitGroup
-	sem := make(chan struct{}, 5)
-
 	for i := range newBands {
 		wg.Add(1)
 		go func(b *models.Band) {
 			defer wg.Done()
 			for _, loc := range b.Locations {
-				sem <- struct{}{}
-				coord, err := r.geocoder.GetCoordinates(loc)
-				<-sem
-				if err == nil {
-					b.AddCoordinate(loc, coord)
-				}
+				coord, _ := r.geocoder.GetCoordinates(loc)
+				b.AddCoordinate(loc, coord)
 			}
 		}(newBands[i])
 	}
-
 	wg.Wait()
+
 	r.bands.Store(newBands)
-	r.ready.Store(true)
+	r.index.Store(r.buildIndex(newBands))
+	r.bounds.Store(r.ComputeBounds(newBands))
+
 	return nil
+}
+
+//--------------------------------------------------------------------------------------|
+
+func (r *Refresher) buildIndex(bands []*models.Band) models.SearchIndex {
+	idx := make(models.SearchIndex)
+	for _, b := range bands {
+		r.addToIndex(idx, b.Name, "artist", b.ID)
+
+		for _, m := range b.Members {
+			r.addToIndex(idx, m, "member", b.ID)
+		}
+
+		for _, loc := range b.Locations {
+			r.addToIndex(idx, FormatLocation(loc), "location", b.ID)
+		}
+
+		r.addToIndex(idx, strconv.Itoa(b.CreationDate), "creation date", b.ID)
+		r.addToIndex(idx, b.FirstAlbum, "first album", b.ID)
+	}
+	return idx
+}
+
+//--------------------------------------------------------------------------------------|
+
+func (r *Refresher) addToIndex(idx models.SearchIndex, val, typ string, id int) {
+	key := strings.ToLower(val)
+	res := models.SearchResult{Value: val, Type: typ, ID: id}
+	idx[key] = append(idx[key], res)
 }
 
 func (r *Refresher) GetBands() []*models.Band {
 	return r.bands.Load().([]*models.Band)
 }
+
+//--------------------------------------------------------------------------------------|
+
+func (r *Refresher) GetCachedBounds() models.PageData {
+	val := r.bounds.Load()
+	if val == nil {
+		return models.PageData{}
+	}
+	return val.(models.PageData)
+}
+
+//--------------------------------------------------------------------------------------|
 
 func (r *Refresher) GetBandByName(name string) (*models.Band, error) {
 	bands := r.GetBands()
@@ -69,6 +112,8 @@ func (r *Refresher) GetBandByName(name string) (*models.Band, error) {
 	return nil, fmt.Errorf("band not found")
 }
 
+//--------------------------------------------------------------------------------------|
+
 func (r *Refresher) GetBandByID(id int) (*models.Band, error) {
 	bands := r.GetBands()
 	for _, b := range bands {
@@ -79,44 +124,25 @@ func (r *Refresher) GetBandByID(id int) (*models.Band, error) {
 	return &models.Band{}, fmt.Errorf("band ID %d not found", id)
 }
 
+//--------------------------------------------------------------------------------------|
+
 func (r *Refresher) Search(query string) []models.SearchResult {
-	var results []models.SearchResult
 	query = strings.ToLower(strings.TrimSpace(query))
-	if query == "" {
-		return results
-	}
+	idx := r.index.Load().(models.SearchIndex)
 
-	bands := r.GetBands()
-	for _, b := range bands {
-		if strings.Contains(strings.ToLower(b.Name), query) {
-			results = append(results, models.SearchResult{Value: b.Name, Type: "artist", ID: b.ID})
-		}
+	var results []models.SearchResult
+	seen := make(map[string]bool)
 
-		for _, m := range b.Members {
-			if strings.Contains(strings.ToLower(m), query) {
-				results = append(results, models.SearchResult{Value: m, Type: "member", ID: b.ID})
-			}
-		}
-
-		if strings.Contains(strconv.Itoa(b.CreationDate), query) {
-			results = append(results, models.SearchResult{Value: strconv.Itoa(b.CreationDate), Type: "creation date", ID: b.ID})
-		}
-
-		if strings.Contains(b.FirstAlbum, query) {
-			results = append(results, models.SearchResult{Value: b.FirstAlbum, Type: "first album", ID: b.ID})
-		}
-
-		for _, loc := range b.Locations {
-			if strings.Contains(strings.ToLower(loc), query) {
-				formattedLoc := FormatLocation(loc)
-				displayValue := fmt.Sprintf("%s (%s)", b.Name, formattedLoc)
-				results = append(results, models.SearchResult{Value: displayValue, Type: "location", ID: b.ID})
+	for key, matches := range idx {
+		if strings.Contains(key, query) {
+			for _, m := range matches {
+				uid := fmt.Sprintf("%d-%s-%s", m.ID, m.Type, m.Value)
+				if !seen[uid] {
+					results = append(results, m)
+					seen[uid] = true
+				}
 			}
 		}
 	}
 	return results
-}
-
-func (r *Refresher) IsReady() bool {
-	return r.ready.Load()
 }

@@ -2,6 +2,8 @@ package models
 
 import "sync"
 
+//--------------------------------------------------------------------------------------|
+
 type Band struct {
 	ID             int                   `json:"id"`
 	Image          string                `json:"image"`
@@ -16,6 +18,8 @@ type Band struct {
 	mu             sync.RWMutex
 }
 
+//--------------------------------------------------------------------------------------|
+
 func (b *Band) AddCoordinate(loc string, coord Coordinate) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -25,10 +29,24 @@ func (b *Band) AddCoordinate(loc string, coord Coordinate) {
 	b.Coordinates[loc] = coord
 }
 
+//--------------------------------------------------------------------------------------|
+
 type Coordinate struct {
 	Lat float64 `json:"lat"`
 	Lon float64 `json:"lon"`
 }
+
+//--------------------------------------------------------------------------------------|
+
+type SearchResult struct {
+	Value string `json:"value"`
+	Type  string `json:"type"`
+	ID    int    `json:"id"`
+}
+
+type SearchIndex map[string][]SearchResult
+
+//--------------------------------------------------------------------------------------|
 
 type FilterState struct {
 	CreationDateMin int
@@ -39,22 +57,17 @@ type FilterState struct {
 	Locations       []string
 }
 
-type SearchResult struct {
-	Value string `json:"value"`
-	Type  string `json:"type"`
-	ID    int    `json:"id"`
-}
+//--------------------------------------------------------------------------------------|
 
 type PageData struct {
 	Bands           []*Band
 	Filters         FilterState
-	StaticPrefix    string
-	IsBandPage      bool
-	DataStatus      string
+	LocationOptions []string
+	MemberOptions   []int
 	MinCreationDate int
 	MaxCreationDate int
 	MinAlbumDate    int
 	MaxAlbumDate    int
-	MemberOptions   []int
-	LocationOptions []string
+	IsBandPage      bool
+	StaticPrefix    string
 }

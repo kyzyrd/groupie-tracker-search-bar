@@ -2,41 +2,48 @@
  * Groupie Tracker - Main Frontend Logic
  */
 
-// 1. Dual Range Slider Module
+// 1. Slider Module
 const SliderManager = {
-    init(containerId, options) {
-        const container = document.getElementById(containerId);
+    initAll() {
+        const configs = [
+            { id: 'creation-slider', display: 'creation-display', minIn: 'input-creation-min', maxIn: 'input-creation-max' },
+            { id: 'album-slider', display: 'album-display', minIn: 'input-album-min', maxIn: 'input-album-max' }
+        ];
+        configs.forEach(cfg => this.setup(cfg));
+    },
+
+    setup(cfg) {
+        const container = document.getElementById(cfg.id);
         if (!container) return;
 
         const el = {
             min: container.querySelector('.range-min'),
             max: container.querySelector('.range-max'),
-            track: container.querySelector('.range-track') || container.querySelector('.slider-track'),
-            display: document.getElementById(options.displayId),
-            inputMin: document.getElementById(options.inputMinId),
-            inputMax: document.getElementById(options.inputMaxId)
+            track: container.querySelector('.range-track'),
+            display: document.getElementById(cfg.display),
+            inputMin: document.getElementById(cfg.minIn),
+            inputMax: document.getElementById(cfg.maxIn)
         };
 
         const update = () => {
-            let v1 = parseInt(el.min.value);
-            let v2 = parseInt(el.max.value);
+            let v1 = parseInt(el.min.value), v2 = parseInt(el.max.value);
+            if (v1 > v2) [v1, v2] = [v2, v1]; 
 
-            if (v1 > v2) [el.min.value, el.max.value] = [v2, v1];
-
-            const minLimit = parseInt(el.min.min);
-            const maxLimit = parseInt(el.min.max);
+            const minLimit = parseInt(el.min.min), maxLimit = parseInt(el.min.max);
             const p1 = ((v1 - minLimit) / (maxLimit - minLimit)) * 100;
             const p2 = ((v2 - minLimit) / (maxLimit - minLimit)) * 100;
 
-            el.track.style.background = `linear-gradient(to right, #444 ${p1}%, #eb7134 ${p1}%, #eb7134 ${p2}%, #444 ${p2}%)`;
-            el.display.textContent = `${v1} - ${v2}`;
+            el.track.style.left = p1 + "%";
+            el.track.style.right = (100 - p2) + "%";
+            
+            el.display.innerText = `${v1} — ${v2}`;
             el.inputMin.value = v1;
             el.inputMax.value = v2;
         };
 
         el.min.oninput = update;
         el.max.oninput = update;
-        update();
+        update(); 
     }
 };
 
@@ -131,32 +138,16 @@ const SearchManager = {
 // 3. UI Interactions (Filters)
 const UIManager = {
     init() {
-        const toggleBtn = document.getElementById('toggleFilters');
-        const filterSection = document.getElementById('filterSection');
-
-        if (toggleBtn && filterSection) {
-            toggleBtn.onclick = () => {
-                filterSection.classList.toggle('collapsed');
-                toggleBtn.classList.toggle('active');
-            };
+        const btn = document.getElementById('toggleFilters');
+        const section = document.getElementById('filterSection');
+        if (btn && section) {
+            btn.onclick = () => section.classList.toggle('collapsed');
         }
     }
 };
 
-// Global Bootstrapper
 document.addEventListener('DOMContentLoaded', () => {
-    SliderManager.init('creation-slider', {
-        displayId: 'creation-display',
-        inputMinId: 'input-creation-min',
-        inputMaxId: 'input-creation-max'
-    });
-    
-    SliderManager.init('album-slider', {
-        displayId: 'album-display',
-        inputMinId: 'input-album-min',
-        inputMaxId: 'input-album-max'
-    });
-
+    SliderManager.initAll();
     SearchManager.init();
     UIManager.init();
 });

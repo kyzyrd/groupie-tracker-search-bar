@@ -8,7 +8,6 @@ import (
 	"log"
 	"net/http"
 	"path/filepath"
-	"sort"
 	"strconv"
 	"strings"
 
@@ -16,11 +15,15 @@ import (
 	"groupie-tracker/internal/service"
 )
 
+//--------------------------------------------------------------------------------------|
+
 type Handlers struct {
 	service      *service.Refresher
 	tmpl         map[string]*template.Template
 	staticPrefix string
 }
+
+//--------------------------------------------------------------------------------------|
 
 func New(s *service.Refresher, tmplPath, staticPrefix string) *Handlers {
 	layout := filepath.Join(tmplPath, "layout.html")
@@ -52,46 +55,36 @@ func New(s *service.Refresher, tmplPath, staticPrefix string) *Handlers {
 	}
 }
 
+//--------------------------------------------------------------------------------------|
+
 func (h *Handlers) Home(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" {
-		h.Error(w, http.StatusNotFound, "Page not found")
-		return
-	}
+	pageData := h.service.GetCachedBounds()
+
+	filters := h.parseFilters(r,
+		pageData.MinCreationDate, pageData.MaxCreationDate,
+		pageData.MinAlbumDate, pageData.MaxAlbumDate,
+	)
 
 	allBands := h.service.GetBands()
-
-	locationSet := make(map[string]bool)
-	for _, b := range allBands {
-		for _, loc := range b.Locations {
-			locationSet[loc] = true
-		}
-	}
-
-	var uniqueLocations []string
-	for loc := range locationSet {
-		uniqueLocations = append(uniqueLocations, loc)
-	}
-	sort.Strings(uniqueLocations)
-
-	minC, maxC, minA, maxA := h.service.GetFilterBounds()
-
-	filters := h.parseFilters(r, minC, maxC, minA, maxA)
+	filteredBands := service.ApplyFilters(allBands, filters)
 
 	data := models.PageData{
-		Bands:           service.ApplyFilters(allBands, filters),
+		Bands:           filteredBands,
 		Filters:         filters,
-		StaticPrefix:    h.staticPrefix,
+		LocationOptions: pageData.LocationOptions,
+		MemberOptions:   pageData.MemberOptions,
+		MinCreationDate: pageData.MinCreationDate,
+		MaxCreationDate: pageData.MaxCreationDate,
+		MinAlbumDate:    pageData.MinAlbumDate,
+		MaxAlbumDate:    pageData.MaxAlbumDate,
 		IsBandPage:      false,
-		MinCreationDate: minC,
-		MaxCreationDate: maxC,
-		MinAlbumDate:    minA,
-		MaxAlbumDate:    maxA,
-		MemberOptions:   []int{1, 2, 3, 4, 5, 6, 7, 8},
-		LocationOptions: uniqueLocations,
+		StaticPrefix:    h.staticPrefix,
 	}
 
 	h.render(w, "home", data)
 }
+
+//--------------------------------------------------------------------------------------|
 
 func (h *Handlers) Card(w http.ResponseWriter, r *http.Request) {
 	idParam := r.URL.Query().Get("id")
@@ -122,6 +115,8 @@ func (h *Handlers) Card(w http.ResponseWriter, r *http.Request) {
 	h.render(w, "band", data)
 }
 
+//--------------------------------------------------------------------------------------|
+
 func (h *Handlers) Search(w http.ResponseWriter, r *http.Request) {
 	query := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("q")))
 	if query == "" {
@@ -131,6 +126,8 @@ func (h *Handlers) Search(w http.ResponseWriter, r *http.Request) {
 	results := h.service.Search(query)
 	h.json(w, results)
 }
+
+//--------------------------------------------------------------------------------------|
 
 func (h *Handlers) render(w http.ResponseWriter, pageKey string, data interface{}) {
 	tmpl, ok := h.tmpl[pageKey]
@@ -152,6 +149,8 @@ func (h *Handlers) render(w http.ResponseWriter, pageKey string, data interface{
 	buf.WriteTo(w)
 }
 
+//--------------------------------------------------------------------------------------|
+
 func (h *Handlers) Error(w http.ResponseWriter, code int, msg string) {
 	w.WriteHeader(code)
 	errData := struct {
@@ -169,12 +168,16 @@ func (h *Handlers) Error(w http.ResponseWriter, code int, msg string) {
 	h.render(w, "error", errData)
 }
 
+//--------------------------------------------------------------------------------------|
+
 func (h *Handlers) json(w http.ResponseWriter, data interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(data); err != nil {
 		log.Printf("JSON Encode error: %v", err)
 	}
 }
+
+//--------------------------------------------------------------------------------------|
 
 func (h *Handlers) parseFilters(r *http.Request, dMinC, dMaxC, dMinA, dMaxA int) models.FilterState {
 	q := r.URL.Query()
@@ -189,6 +192,8 @@ func (h *Handlers) parseFilters(r *http.Request, dMinC, dMaxC, dMinA, dMaxA int)
 	}
 }
 
+//--------------------------------------------------------------------------------------|
+
 func (h *Handlers) parseMemberFilters(memberStrings []string) []int {
 	var members []int
 	for _, m := range memberStrings {
@@ -198,6 +203,8 @@ func (h *Handlers) parseMemberFilters(memberStrings []string) []int {
 	}
 	return members
 }
+
+//--------------------------------------------------------------------------------------|
 
 func (h *Handlers) generateMapURL(coords map[string]models.Coordinate) string {
 	if len(coords) == 0 {
@@ -210,6 +217,8 @@ func (h *Handlers) generateMapURL(coords map[string]models.Coordinate) string {
 	}
 	return base + strings.Join(pts, "~")
 }
+
+//--------------------------------------------------------------------------------------|
 
 func strToInt(s string, def int) int {
 	if v, err := strconv.Atoi(s); err == nil {

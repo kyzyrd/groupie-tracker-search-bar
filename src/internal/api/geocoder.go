@@ -14,6 +14,8 @@ import (
 	"groupie-tracker/internal/models"
 )
 
+//--------------------------------------------------------------------------------------|
+
 type Geocoder interface {
 	GetCoordinates(location string) (models.Coordinate, error)
 	LoadCache() error
@@ -27,6 +29,8 @@ type nominatimService struct {
 	client    *http.Client
 }
 
+//--------------------------------------------------------------------------------------|
+
 func NewGeocoder(cachePath string) Geocoder {
 	return &nominatimService{
 		cachePath: cachePath,
@@ -34,6 +38,8 @@ func NewGeocoder(cachePath string) Geocoder {
 		client:    &http.Client{Timeout: 5 * time.Second},
 	}
 }
+
+//--------------------------------------------------------------------------------------|
 
 func (s *nominatimService) GetCoordinates(location string) (models.Coordinate, error) {
 	location = strings.ToLower(strings.TrimSpace(location))
@@ -88,6 +94,8 @@ func (s *nominatimService) GetCoordinates(location string) (models.Coordinate, e
 	return newCoord, nil
 }
 
+//--------------------------------------------------------------------------------------|
+
 func (s *nominatimService) LoadCache() error {
 	file, err := os.ReadFile(s.cachePath)
 	if err != nil {
@@ -102,6 +110,8 @@ func (s *nominatimService) LoadCache() error {
 	return json.Unmarshal(file, &s.cache)
 }
 
+//--------------------------------------------------------------------------------------|
+
 func (s *nominatimService) SaveCache() error {
 	s.mu.RLock()
 	data, err := json.MarshalIndent(s.cache, "", "  ")
@@ -112,6 +122,8 @@ func (s *nominatimService) SaveCache() error {
 	return os.WriteFile(s.cachePath, data, 0644)
 }
 
+//--------------------------------------------------------------------------------------|
+
 func (s *nominatimService) prepareQuery(location string) string {
 	processed := strings.ReplaceAll(location, "_", " ")
 	processed = strings.ReplaceAll(processed, "-", ", ")
@@ -121,6 +133,8 @@ func (s *nominatimService) prepareQuery(location string) string {
 	}
 	return processed
 }
+
+//--------------------------------------------------------------------------------------|
 
 func strToFloat(val string) float64 {
 	f, err := strconv.ParseFloat(val, 64)
