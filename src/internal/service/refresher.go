@@ -6,8 +6,10 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"groupie-tracker/internal/api"
+	"groupie-tracker/internal/filters"
 	"groupie-tracker/internal/models"
 )
 
@@ -19,6 +21,7 @@ type Refresher struct {
 	bands    atomic.Value
 	index    atomic.Value
 	bounds   atomic.Value
+	ready    atomic.Value
 }
 
 //--------------------------------------------------------------------------------------|
@@ -26,6 +29,9 @@ type Refresher struct {
 func NewRefresher(f api.DataFetcher, g api.Geocoder) *Refresher {
 	r := &Refresher{fetcher: f, geocoder: g}
 	r.bands.Store([]*models.Band{})
+	r.index.Store(make(models.SearchIndex))
+	r.bounds.Store(models.PageData{})
+	r.ready.Store(false)
 	return r
 }
 
@@ -38,15 +44,21 @@ func (r *Refresher) RefreshAll() error {
 	}
 
 	var wg sync.WaitGroup
+	ticker := time.NewTicker(1100 * time.Millisecond)
+	defer ticker.Stop()
+
 	for i := range newBands {
-		wg.Add(1)
-		go func(b *models.Band) {
-			defer wg.Done()
-			for _, loc := range b.Locations {
-				coord, _ := r.geocoder.GetCoordinates(loc)
-				b.AddCoordinate(loc, coord)
-			}
-		}(newBands[i])
+		for _, loc := range newBands[i].Locations {
+			<-ticker.C
+			wg.Add(1)
+			go func(b *models.Band, l string) {
+				defer wg.Done()
+				coord, err := r.geocoder.GetCoordinates(l)
+				if err == nil {
+					b.AddCoordinate(l, coord)
+				}
+			}(newBands[i], loc)
+		}
 	}
 	wg.Wait()
 
@@ -69,7 +81,7 @@ func (r *Refresher) buildIndex(bands []*models.Band) models.SearchIndex {
 		}
 
 		for _, loc := range b.Locations {
-			r.addToIndex(idx, FormatLocation(loc), "location", b.ID)
+			r.addToIndex(idx, filters.FormatLocation(loc), "location", b.ID)
 		}
 
 		r.addToIndex(idx, strconv.Itoa(b.CreationDate), "creation date", b.ID)
@@ -85,6 +97,8 @@ func (r *Refresher) addToIndex(idx models.SearchIndex, val, typ string, id int) 
 	res := models.SearchResult{Value: val, Type: typ, ID: id}
 	idx[key] = append(idx[key], res)
 }
+
+//--------------------------------------------------------------------------------------|
 
 func (r *Refresher) GetBands() []*models.Band {
 	return r.bands.Load().([]*models.Band)
@@ -128,7 +142,11 @@ func (r *Refresher) GetBandByID(id int) (*models.Band, error) {
 
 func (r *Refresher) Search(query string) []models.SearchResult {
 	query = strings.ToLower(strings.TrimSpace(query))
-	idx := r.index.Load().(models.SearchIndex)
+	val := r.index.Load()
+	if val == nil {
+		return []models.SearchResult{}
+	}
+	idx := val.(models.SearchIndex)
 
 	var results []models.SearchResult
 	seen := make(map[string]bool)
@@ -145,4 +163,10 @@ func (r *Refresher) Search(query string) []models.SearchResult {
 		}
 	}
 	return results
+}
+
+//--------------------------------------------------------------------------------------|
+
+func (r *Refresher) IsReady() bool {
+	return r.ready.Load().(bool)
 }

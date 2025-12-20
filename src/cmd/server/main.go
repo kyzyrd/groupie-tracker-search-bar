@@ -16,6 +16,8 @@ import (
 	"groupie-tracker/internal/service"
 )
 
+//--------------------------------------------------------------------------------------|
+
 type Config struct {
 	Port          int           `json:"port"`
 	StaticDir     string        `json:"staticPath"`
@@ -26,6 +28,8 @@ type Config struct {
 	API           api.APIConfig `json:"api_urls"`
 }
 
+//--------------------------------------------------------------------------------------|
+
 func main() {
 	cfg, err := loadConfig("config.json")
 	if err != nil {
@@ -34,8 +38,12 @@ func main() {
 
 	apiClient := api.NewClient(cfg.API)
 	geocoder := api.NewGeocoder(cfg.CachePath)
-
 	refresher := service.NewRefresher(apiClient, geocoder)
+
+	server, err := setupServer(refresher, cfg)
+	if err != nil {
+		log.Fatalf("Critical: failed to setup server: %v", err)
+	}
 
 	go func() {
 		log.Println("Initializing data and cache in background...")
@@ -47,22 +55,6 @@ func main() {
 		}
 		log.Println("Data initialization complete.")
 	}()
-
-	h := handlers.New(refresher, cfg.TmplPath, cfg.StaticPrefix)
-
-	mux := http.NewServeMux()
-
-	fileServer := http.FileServer(http.Dir(cfg.StaticDir))
-	mux.Handle(cfg.StaticPrefix, http.StripPrefix(cfg.StaticPrefix, fileServer))
-
-	mux.HandleFunc("/", h.Home)
-	mux.HandleFunc("/band", h.Card)
-	mux.HandleFunc("/api/search", h.Search)
-
-	server := &http.Server{
-		Addr:    fmt.Sprintf(":%d", cfg.Port),
-		Handler: mux,
-	}
 
 	go func() {
 		log.Printf("Server starting on http://localhost:%d", cfg.Port)
@@ -91,6 +83,8 @@ func main() {
 	log.Println("Server stopped.")
 }
 
+//--------------------------------------------------------------------------------------|
+
 func loadConfig(path string) (*Config, error) {
 	file, err := os.ReadFile(path)
 	if err != nil {
@@ -103,4 +97,30 @@ func loadConfig(path string) (*Config, error) {
 	}
 
 	return &cfg, nil
+}
+
+//--------------------------------------------------------------------------------------|
+
+func setupServer(r *service.Refresher, cfg *Config) (*http.Server, error) {
+	h, err := handlers.New(r, cfg.TmplPath, cfg.StaticPrefix)
+	if err != nil {
+		return nil, err
+	}
+
+	mux := http.NewServeMux()
+
+	fileServer := http.FileServer(http.Dir(cfg.StaticDir))
+	mux.Handle(cfg.StaticPrefix, http.StripPrefix(cfg.StaticPrefix, fileServer))
+
+	mux.HandleFunc("/", h.Home)
+	mux.HandleFunc("/band", h.Card)
+	mux.HandleFunc("/api/search", h.Search)
+
+	return &http.Server{
+		Addr:         fmt.Sprintf(":%d", cfg.Port),
+		Handler:      mux,
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 10 * time.Second,
+		IdleTimeout:  120 * time.Second,
+	}, nil
 }

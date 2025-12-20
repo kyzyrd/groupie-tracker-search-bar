@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	"groupie-tracker/internal/filters"
 	"groupie-tracker/internal/models"
 	"groupie-tracker/internal/service"
 )
@@ -25,11 +26,11 @@ type Handlers struct {
 
 //--------------------------------------------------------------------------------------|
 
-func New(s *service.Refresher, tmplPath, staticPrefix string) *Handlers {
+func New(s *service.Refresher, tmplPath, staticPrefix string) (*Handlers, error) {
 	layout := filepath.Join(tmplPath, "layout.html")
 
 	funcMap := template.FuncMap{
-		"formatLoc": service.FormatLocation,
+		"formatLoc": filters.FormatLocation,
 		"join":      strings.Join,
 	}
 
@@ -43,7 +44,7 @@ func New(s *service.Refresher, tmplPath, staticPrefix string) *Handlers {
 	for name, files := range configs {
 		t, err := template.New(filepath.Base(files[0])).Funcs(funcMap).ParseFiles(files...)
 		if err != nil {
-			log.Fatalf("Failed to parse %s templates: %v", name, err)
+			return nil, fmt.Errorf("failed to parse %s templates: %w", name, err)
 		}
 		parsed[name] = t
 	}
@@ -52,7 +53,7 @@ func New(s *service.Refresher, tmplPath, staticPrefix string) *Handlers {
 		service:      s,
 		tmpl:         parsed,
 		staticPrefix: staticPrefix,
-	}
+	}, nil
 }
 
 //--------------------------------------------------------------------------------------|
@@ -60,17 +61,17 @@ func New(s *service.Refresher, tmplPath, staticPrefix string) *Handlers {
 func (h *Handlers) Home(w http.ResponseWriter, r *http.Request) {
 	pageData := h.service.GetCachedBounds()
 
-	filters := h.parseFilters(r,
+	filterState := h.parseFilters(r,
 		pageData.MinCreationDate, pageData.MaxCreationDate,
 		pageData.MinAlbumDate, pageData.MaxAlbumDate,
 	)
 
 	allBands := h.service.GetBands()
-	filteredBands := service.ApplyFilters(allBands, filters)
+	filteredBands := filters.ApplyFilters(allBands, filterState)
 
 	data := models.PageData{
 		Bands:           filteredBands,
-		Filters:         filters,
+		Filters:         filterState,
 		LocationOptions: pageData.LocationOptions,
 		MemberOptions:   pageData.MemberOptions,
 		MinCreationDate: pageData.MinCreationDate,
@@ -119,7 +120,7 @@ func (h *Handlers) Card(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handlers) Search(w http.ResponseWriter, r *http.Request) {
 	query := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("q")))
-	if query == "" {
+	if !h.service.IsReady() || query == "" {
 		h.json(w, []models.SearchResult{})
 		return
 	}
@@ -156,13 +157,13 @@ func (h *Handlers) Error(w http.ResponseWriter, code int, msg string) {
 	errData := struct {
 		Code         int
 		Message      string
-		StaticPrefix string
 		IsBandPage   bool
+		StaticPrefix string
 	}{
 		Code:         code,
 		Message:      msg,
-		StaticPrefix: h.staticPrefix,
 		IsBandPage:   true,
+		StaticPrefix: h.staticPrefix,
 	}
 
 	h.render(w, "error", errData)

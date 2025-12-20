@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"groupie-tracker/internal/filters"
 	"groupie-tracker/internal/models"
 )
 
@@ -53,7 +54,7 @@ func (s *nominatimService) GetCoordinates(location string) (models.Coordinate, e
 
 	time.Sleep(1100 * time.Millisecond)
 
-	query := s.prepareQuery(location)
+	query := filters.FormatLocation(location)
 	reqURL := fmt.Sprintf("https://nominatim.openstreetmap.org/search?q=%s&format=json&limit=1", url.QueryEscape(query))
 
 	req, _ := http.NewRequest("GET", reqURL, nil)
@@ -120,18 +121,6 @@ func (s *nominatimService) SaveCache() error {
 		return err
 	}
 	return os.WriteFile(s.cachePath, data, 0644)
-}
-
-//--------------------------------------------------------------------------------------|
-
-func (s *nominatimService) prepareQuery(location string) string {
-	processed := strings.ReplaceAll(location, "_", " ")
-	processed = strings.ReplaceAll(processed, "-", ", ")
-
-	if strings.HasSuffix(processed, "usa") {
-		processed = strings.TrimSuffix(processed, "usa") + "USA"
-	}
-	return processed
 }
 
 //--------------------------------------------------------------------------------------|
