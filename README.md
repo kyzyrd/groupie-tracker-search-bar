@@ -83,7 +83,7 @@ go run cmd/server/main.go configs/config.json
 ```
 groupie-tracker/
 ├── cmd/server/
-    └── main.go               # Entry point
+│   └── main.go               # Entry point
 ├── configs/
 │   └── config.json           # Configuration
 ├── data/
