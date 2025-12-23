@@ -214,7 +214,7 @@ func (h *Handlers) generateMapURL(coords map[string]models.Coordinate) string {
 	base := "https://static-maps.yandex.ru/1.x/?l=map&pt="
 	var pts []string
 	for _, c := range coords {
-		pts = append(pts, fmt.Sprintf("%f,%f,pm2rdm", c.Lon, c.Lat))
+		pts = append(pts, fmt.Sprintf("%f,%f,pm2drm", c.Lon, c.Lat))
 	}
 	return base + strings.Join(pts, "~")
 }
