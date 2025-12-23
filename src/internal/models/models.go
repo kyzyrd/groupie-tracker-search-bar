@@ -39,9 +39,10 @@ type Coordinate struct {
 //--------------------------------------------------------------------------------------|
 
 type SearchResult struct {
-	Value string `json:"value"`
-	Type  string `json:"type"`
-	ID    int    `json:"id"`
+	Value    string `json:"value"`
+	Type     string `json:"type"`
+	ID       int    `json:"id"`
+	BandName string `json:"bandName"`
 }
 
 type SearchIndex map[string][]SearchResult

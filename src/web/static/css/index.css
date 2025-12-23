@@ -12,7 +12,10 @@
     overflow: hidden;
     transition: max-height 0.5s ease-in-out;
 }
-.filter-section.collapsed { max-height: 0; }
+
+.filter-section.collapsed {
+    max-height: 0;
+}
 
 .filter-grid {
     display: grid;
@@ -64,13 +67,24 @@
     pointer-events: auto;
     appearance: none;
     cursor: pointer;
-    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
 }
 
 /* Member Chips */
-.checkbox-group { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { cursor: pointer; }
-.chip input { display: none; }
+.checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    cursor: pointer;
+}
+
+.chip input {
+    display: none;
+}
+
 .chip span {
     padding: 6px 16px;
     background: var(--bg-grey);
@@ -78,7 +92,8 @@
     font-size: 0.9rem;
     transition: background var(--transition);
 }
-.chip input:checked + span {
+
+.chip input:checked+span {
     background: var(--brand-green);
     color: #000;
 }

@@ -27,7 +27,7 @@ const SliderManager = {
 
         const update = () => {
             let v1 = parseInt(el.min.value), v2 = parseInt(el.max.value);
-            if (v1 > v2) [v1, v2] = [v2, v1]; 
+            if (v1 > v2) [v1, v2] = [v2, v1];
 
             const minLimit = parseInt(el.min.min), maxLimit = parseInt(el.min.max);
             const p1 = ((v1 - minLimit) / (maxLimit - minLimit)) * 100;
@@ -35,7 +35,7 @@ const SliderManager = {
 
             el.track.style.left = p1 + "%";
             el.track.style.right = (100 - p2) + "%";
-            
+
             el.display.innerText = `${v1} — ${v2}`;
             el.inputMin.value = v1;
             el.inputMax.value = v2;
@@ -43,10 +43,11 @@ const SliderManager = {
 
         el.min.oninput = update;
         el.max.oninput = update;
-        update(); 
+        update();
     }
 };
 
+// 2. Search Module
 const SearchManager = {
     input: document.getElementById('search-input'),
     results: document.getElementById('search-results'),
@@ -58,7 +59,7 @@ const SearchManager = {
 
         this.input.addEventListener('input', (e) => this.handleInput(e.target.value));
         this.input.addEventListener('keydown', (e) => this.handleNavigation(e));
-        
+
         document.addEventListener('click', (e) => {
             if (!e.target.closest('.search-container')) this.hide();
         });
@@ -85,15 +86,19 @@ const SearchManager = {
         if (!data?.length) return this.hide();
 
         this.results.innerHTML = data.map((item, i) => {
-            const displayName = item.value; 
+            const displayName = item.value;
             const category = item.type;
             const id = item.id;
+
+            const bandContext = (category !== 'Band' && item.bandName)
+                ? ` <span class="context-text">— ${item.bandName}</span>`
+                : '';
 
             return `
                 <div class="search-item" id="result-${i}" role="option" 
                     onclick="window.location.href='/band?id=${id}'">
                     <div class="search-info">
-                        <div class="search-text">${this.highlight(displayName)}</div>
+                        <div class="search-text">${this.highlight(displayName)}${bandContext}</div>
                         <div class="search-type">${category}</div>
                     </div>
                 </div>
@@ -101,10 +106,12 @@ const SearchManager = {
         }).join('');
 
         this.results.style.display = 'block';
+        this.input.setAttribute('aria-expanded', 'true');
     },
 
     highlight(text) {
         const query = this.input.value.trim();
+        if (!query) return text;
         const rel = new RegExp(`(${query})`, 'gi');
         return text.replace(rel, '<strong>$1</strong>');
     },
@@ -129,6 +136,7 @@ const SearchManager = {
     },
 
     hide() {
+        if (!this.results) return;
         this.results.style.display = 'none';
         this.input.setAttribute('aria-expanded', 'false');
         this.activeIndex = -1;

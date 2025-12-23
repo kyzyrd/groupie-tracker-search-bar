@@ -144,3 +144,14 @@ header.main-header {
     color: var(--text-dim);
     font-size: 0.85rem;
 }
+
+.context-text {
+    color: var(--text-dim);
+    font-size: 0.85em;
+    margin-left: 8px;
+    font-weight: 400;
+}
+
+.active-item .context-text {
+    color: rgba(255, 255, 255, 0.8);
+}

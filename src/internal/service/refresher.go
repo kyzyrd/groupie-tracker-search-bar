@@ -78,27 +78,32 @@ func (r *Refresher) RefreshAll() error {
 func (r *Refresher) buildIndex(bands []*models.Band) models.SearchIndex {
 	idx := make(models.SearchIndex)
 	for _, b := range bands {
-		r.addToIndex(idx, b.Name, "artist", b.ID)
+		r.addToIndex(idx, b.Name, "artist", b.Name, b.ID)
 
 		for _, m := range b.Members {
-			r.addToIndex(idx, m, "member", b.ID)
+			r.addToIndex(idx, m, "member", b.Name, b.ID)
 		}
 
 		for _, loc := range b.Locations {
-			r.addToIndex(idx, filters.FormatLocation(loc), "location", b.ID)
+			r.addToIndex(idx, filters.FormatLocation(loc), "location", b.Name, b.ID)
 		}
 
-		r.addToIndex(idx, strconv.Itoa(b.CreationDate), "creation date", b.ID)
-		r.addToIndex(idx, b.FirstAlbum, "first album", b.ID)
+		r.addToIndex(idx, strconv.Itoa(b.CreationDate), "creation date", b.Name, b.ID)
+		r.addToIndex(idx, b.FirstAlbum, "first album", b.Name, b.ID)
 	}
 	return idx
 }
 
 //--------------------------------------------------------------------------------------|
 
-func (r *Refresher) addToIndex(idx models.SearchIndex, val, typ string, id int) {
+func (r *Refresher) addToIndex(idx models.SearchIndex, val, typ, name string, id int) {
 	key := strings.ToLower(val)
-	res := models.SearchResult{Value: val, Type: typ, ID: id}
+	res := models.SearchResult{
+		Value:    val,
+		Type:     typ,
+		ID:       id,
+		BandName: name,
+	}
 	idx[key] = append(idx[key], res)
 }
 
