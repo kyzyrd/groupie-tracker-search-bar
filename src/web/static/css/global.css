@@ -12,7 +12,11 @@
     --transition: 0.3s ease;
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
 body {
     background-color: var(--bg-black);
@@ -33,7 +37,7 @@ header.main-header {
     position: sticky;
     top: 0;
     z-index: 1000;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .logo {
@@ -45,7 +49,12 @@ header.main-header {
 }
 
 /* SEARCH COMPONENT */
-.search-container { position: relative; flex: 0 1 400px; margin: 0 20px; }
+.search-container {
+    position: relative;
+    flex: 0 1 400px;
+    margin: 0 20px;
+}
+
 #search-input {
     width: 100%;
     padding: 10px 20px;
@@ -55,7 +64,11 @@ header.main-header {
     color: #fff;
     transition: border var(--transition);
 }
-#search-input:focus { border-color: var(--brand-green); outline: none; }
+
+#search-input:focus {
+    border-color: var(--brand-green);
+    outline: none;
+}
 
 /* REUSABLE UI COMPONENTS */
 .panel-glass {
@@ -65,7 +78,8 @@ header.main-header {
     backdrop-filter: blur(5px);
 }
 
-.btn-primary, .btn-secondary {
+.btn-primary,
+.btn-secondary {
     border-radius: var(--radius-pill);
     padding: 10px 24px;
     font-weight: 700;
@@ -77,9 +91,20 @@ header.main-header {
     text-align: center;
 }
 
-.btn-primary { background: var(--brand-green); color: #000; }
-.btn-secondary { background: var(--bg-grey); color: #fff; }
-.btn-primary:hover, .btn-secondary:hover { transform: scale(1.05); }
+.btn-primary {
+    background: var(--brand-green);
+    color: #000;
+}
+
+.btn-secondary {
+    background: var(--bg-grey);
+    color: #fff;
+}
+
+.btn-primary:hover,
+.btn-secondary:hover {
+    transform: scale(1.05);
+}
 
 /* PREVIEW CARD GRID */
 .card-grid {
@@ -95,14 +120,27 @@ header.main-header {
     transition: background var(--transition);
     cursor: pointer;
 }
-.card:hover { background: rgba(255,255,255,0.1); }
+
+.card:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
 .card img {
     width: 100%;
     aspect-ratio: 1/1;
     object-fit: cover;
     border-radius: 8px;
     margin-bottom: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
-.card-title { font-size: 1rem; margin-bottom: 4px; }
-.card-subtitle { color: var(--text-dim); font-size: 0.85rem; }
+
+.card-title {
+    font-size: 1rem;
+    margin-bottom: 4px;
+    color: var(--text-main);
+}
+
+.card-subtitle {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+}
